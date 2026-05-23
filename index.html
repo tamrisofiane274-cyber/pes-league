@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PES League</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1239a8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PES League">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #1a4fd8; --blue-dark: #1239a8; --blue-mid: #2563eb;
+    --blue-light: #dbeafe; --blue-pale: #eff6ff;
+    --white: #ffffff; --gray: #f1f5f9; --gray-mid: #e2e8f0;
+    --gray-text: #64748b; --text: #0f172a;
+    --gold: #f59e0b; --green: #16a34a; --red: #dc2626;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Barlow', sans-serif; background: #f0f4ff; min-height: 100vh; color: var(--text); }
+
+  /* ── AUTH SCREEN ─────────────────────────────────────────────── */
+  #authScreen {
+    position: fixed; inset: 0; background: linear-gradient(135deg, #0c1f6b 0%, #1239a8 50%, #1a4fd8 100%);
+    display: flex; align-items: center; justify-content: center; z-index: 1000;
+    transition: opacity 0.4s ease;
+  }
+  #authScreen.hidden { opacity: 0; pointer-events: none; }
+  .auth-card {
+    background: white; border-radius: 24px; padding: 2.5rem 2rem; width: 360px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.4); animation: authIn 0.5s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes authIn { from { opacity:0; transform:scale(0.85) translateY(20px); } to { opacity:1; transform:scale(1) translateY(0); } }
+  .auth-logo { display: flex; flex-direction: column; align-items: center; margin-bottom: 2rem; }
+  .auth-logo-badge { width: 64px; height: 64px; background: linear-gradient(135deg,#1239a8,#2563eb); border-radius: 16px; display:flex; align-items:center; justify-content:center; margin-bottom:10px; box-shadow: 0 8px 24px rgba(26,79,216,0.4); }
+  .auth-logo-badge svg { width: 38px; height: 38px; }
+  .auth-title { font-family: 'Bebas Neue', sans-serif; font-size: 2.2rem; letter-spacing: 4px; color: var(--blue-dark); line-height:1; }
+  .auth-sub { font-size: 0.72rem; color: var(--gray-text); letter-spacing: 2px; text-transform: uppercase; margin-top: 2px; }
+  .auth-form-title { font-family: 'Barlow Condensed', sans-serif; font-size: 0.75rem; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--gray-text); margin-bottom: 1.2rem; text-align: center; }
+  .auth-input-group { margin-bottom: 1rem; }
+  .auth-input-group label { display: block; font-family: 'Barlow Condensed', sans-serif; font-size: 0.72rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gray-text); margin-bottom: 5px; }
+  .auth-input { width:100%; padding:11px 14px; border:2px solid var(--gray-mid); border-radius:10px; font-family:'Barlow',sans-serif; font-size:0.95rem; font-weight:600; color:var(--text); transition:border-color 0.2s; }
+  .auth-input:focus { outline:none; border-color:var(--blue); box-shadow:0 0 0 3px rgba(26,79,216,0.1); }
+  .auth-btn { width:100%; padding:13px; background:linear-gradient(135deg,#1239a8,#2563eb); color:white; border:none; border-radius:12px; font-family:'Barlow Condensed',sans-serif; font-size:1rem; font-weight:700; letter-spacing:2px; text-transform:uppercase; cursor:pointer; transition:all 0.2s; box-shadow:0 4px 14px rgba(26,79,216,0.3); margin-top:0.5rem; }
+  .auth-btn:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(26,79,216,0.4); }
+  .auth-switch { text-align:center; margin-top:1rem; font-size:0.82rem; color:var(--gray-text); }
+  .auth-switch a { color:var(--blue); font-weight:700; cursor:pointer; text-decoration:none; }
+  .auth-switch a:hover { text-decoration:underline; }
+  .auth-error { background:#fef2f2; border:1px solid #fca5a5; color:var(--red); border-radius:8px; padding:10px 14px; font-size:0.82rem; font-weight:600; margin-bottom:1rem; display:none; }
+  .auth-error.show { display:block; }
+  .auth-loading { display:flex; align-items:center; justify-content:center; gap:8px; color:var(--gray-text); font-size:0.85rem; padding:1rem 0; }
+  .spinner { width:18px; height:18px; border:2.5px solid var(--gray-mid); border-top-color:var(--blue); border-radius:50%; animation:spin 0.7s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .access-request-banner { background: #fffbeb; border:1px solid #fde68a; border-radius:10px; padding:12px 14px; margin-top:1rem; font-size:0.82rem; color:#92400e; display:none; }
+  .access-request-banner.show { display:block; }
+
+  /* ── ADMIN PANEL (access requests) ─────────────────────────── */
+  .admin-badge { position:relative; }
+  .admin-badge .notif-dot { position:absolute; top:-3px; right:-3px; width:8px; height:8px; background:var(--red); border-radius:50%; display:none; }
+  .admin-badge .notif-dot.show { display:block; }
+  #adminModal .request-item { display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px solid var(--gray); }
+  #adminModal .request-item:last-child { border-bottom:none; }
+  #adminModal .request-name { font-weight:700; font-size:0.92rem; }
+  #adminModal .request-email { font-size:0.75rem; color:var(--gray-text); }
+  #adminModal .request-actions { display:flex; gap:6px; }
+
+  /* ── SYNC STATUS ─────────────────────────────────────────────── */
+  .sync-indicator { display:flex; align-items:center; gap:6px; font-size:0.72rem; color:rgba(255,255,255,0.7); font-family:'Barlow Condensed',sans-serif; letter-spacing:1px; }
+  .sync-dot { width:7px; height:7px; border-radius:50%; background:#4ade80; }
+  .sync-dot.syncing { background:#fbbf24; animation:pulse 1s infinite; }
+  .sync-dot.error { background:#f87171; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  /* ── READONLY OVERLAY ────────────────────────────────────────── */
+  .readonly-notice { background:linear-gradient(135deg,#fef3c7,#fde68a); border-bottom:2px solid #f59e0b; padding:10px 1.5rem; display:flex; align-items:center; gap:10px; font-size:0.82rem; font-weight:600; color:#92400e; }
+
+  /* ── HEADER ──────────────────────────────────────────────────── */
+  header {
+    background: linear-gradient(135deg, #1239a8 0%, #1a4fd8 50%, #2563eb 100%);
+    padding: 0 1.5rem; display: flex; align-items: center; justify-content: space-between;
+    height: 70px; box-shadow: 0 4px 20px rgba(26,79,216,0.4);
+    position: sticky; top: 0; z-index: 100; gap: 12px;
+  }
+  .logo { display: flex; align-items: center; gap: 12px; flex-shrink:0; }
+  .logo-badge { width: 44px; height: 44px; background: var(--white); border-radius: 10px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+  .logo-badge svg { width: 28px; height: 28px; }
+  .logo-text { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; color: white; letter-spacing: 3px; line-height: 1; }
+  .logo-sub { font-family: 'Barlow Condensed', sans-serif; font-size: 0.65rem; color: rgba(255,255,255,0.7); letter-spacing: 2px; text-transform: uppercase; line-height: 1; }
+  .header-nav { display: flex; gap: 4px; flex: 1; justify-content: center; flex-wrap: wrap; }
+  .nav-btn { padding: 8px 14px; border-radius: 8px; border: none; font-family: 'Barlow Condensed', sans-serif; font-size: 0.82rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; transition: all 0.2s; color: rgba(255,255,255,0.8); background: rgba(255,255,255,0.1); white-space:nowrap; }
+  .nav-btn:hover { background: rgba(255,255,255,0.2); color: white; }
+  .nav-btn.active { background: white; color: var(--blue); }
+  .header-right { display:flex; align-items:center; gap:10px; flex-shrink:0; }
+  .user-chip { display:flex; align-items:center; gap:8px; background:rgba(255,255,255,0.12); border-radius:10px; padding:6px 12px; cursor:pointer; transition:background 0.2s; }
+  .user-chip:hover { background:rgba(255,255,255,0.2); }
+  .user-avatar { width:28px; height:28px; border-radius:50%; background:rgba(255,255,255,0.3); display:flex; align-items:center; justify-content:center; font-family:'Bebas Neue',sans-serif; font-size:0.85rem; color:white; flex-shrink:0; }
+  .user-name { font-family:'Barlow Condensed',sans-serif; font-size:0.8rem; font-weight:700; letter-spacing:1px; color:white; max-width:80px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .logout-btn { background:rgba(255,255,255,0.1); border:none; color:rgba(255,255,255,0.7); cursor:pointer; padding:6px 10px; border-radius:8px; font-size:0.8rem; transition:all 0.2s; }
+  .logout-btn:hover { background:rgba(255,255,255,0.2); color:white; }
+
+  /* ── MAIN CONTENT (same as original) ─────────────────────────── */
+  main { max-width: 1000px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+  .section { display: none; }
+  .section.visible { display: block; }
+  .section-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; letter-spacing: 2px; color: var(--blue); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px; }
+  .section-title::after { content: ''; flex: 1; height: 2px; background: linear-gradient(to right, var(--blue-light), transparent); }
+
+  .table-card { background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 24px rgba(26,79,216,0.1); border: 1px solid var(--gray-mid); }
+  table { width: 100%; border-collapse: collapse; }
+  thead tr { background: linear-gradient(135deg, #1239a8, #2563eb); }
+  thead th { padding: 14px 16px; text-align: center; font-family: 'Barlow Condensed', sans-serif; font-size: 0.75rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(255,255,255,0.9); }
+  thead th:first-child { text-align: left; padding-left: 20px; }
+  tbody tr { border-bottom: 1px solid var(--gray); transition: background 0.15s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--blue-pale); }
+  tbody td { padding: 14px 16px; text-align: center; font-size: 0.92rem; font-weight: 600; color: var(--text); }
+  tbody td:first-child { text-align: left; padding-left: 20px; }
+  .rank { display: inline-flex; width: 26px; height: 26px; border-radius: 50%; align-items: center; justify-content: center; font-family: 'Barlow Condensed', sans-serif; font-size: 0.85rem; font-weight: 800; margin-right: 10px; }
+  .rank-1 { background: var(--gold); color: white; }
+  .rank-2 { background: #94a3b8; color: white; }
+  .rank-3 { background: #cd7c2e; color: white; }
+  .team-name-cell { font-weight: 700; font-size: 0.95rem; display: flex; align-items: center; gap: 8px; }
+  .team-initials-sm { width: 24px; height: 24px; border-radius: 4px; background: linear-gradient(135deg, var(--blue-light), #c7d9fd); display: inline-flex; align-items: center; justify-content: center; font-family: 'Bebas Neue', sans-serif; font-size: 0.62rem; color: var(--blue); font-weight: 800; flex-shrink: 0; }
+  .pts-cell { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; color: var(--blue); letter-spacing: 1px; }
+  .gd-pos { color: var(--green); } .gd-neg { color: var(--red); } .gd-zero { color: var(--gray-text); }
+  .w-cell { color: var(--green); } .l-cell { color: var(--red); } .d-cell { color: var(--gray-text); }
+
+  .match-card { background: white; border-radius: 16px; padding: 2rem; box-shadow: 0 4px 24px rgba(26,79,216,0.1); border: 1px solid var(--gray-mid); margin-bottom: 1.5rem; }
+  .match-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 1.5rem; align-items: center; margin-bottom: 1.5rem; }
+  .team-select-group { display: flex; flex-direction: column; gap: 6px; }
+  .team-select-group label { font-family: 'Barlow Condensed', sans-serif; font-size: 0.75rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gray-text); }
+  select, input[type="text"], input[type="number"] { width: 100%; padding: 10px 14px; border: 2px solid var(--gray-mid); border-radius: 10px; font-family: 'Barlow', sans-serif; font-size: 0.95rem; font-weight: 600; color: var(--text); background: white; transition: border-color 0.2s, box-shadow 0.2s; appearance: none; cursor: pointer; }
+  select:focus, input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(26,79,216,0.1); }
+  .vs-badge { background: linear-gradient(135deg, #1239a8, #2563eb); color: white; font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem; letter-spacing: 2px; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(26,79,216,0.3); flex-shrink: 0; }
+  .score-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 1.5rem; align-items: center; margin-bottom: 1.5rem; }
+  .score-input-group { display: flex; flex-direction: column; gap: 6px; }
+  .score-input-group label { font-family: 'Barlow Condensed', sans-serif; font-size: 0.75rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gray-text); text-align: center; }
+  input[type="number"] { text-align: center; font-size: 1.6rem; font-family: 'Bebas Neue', sans-serif; padding: 8px; letter-spacing: 1px; }
+  .score-dash { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; color: var(--gray-mid); text-align: center; }
+  .btn-primary { width: 100%; padding: 13px; background: linear-gradient(135deg, #1239a8, #2563eb); color: white; border: none; border-radius: 12px; font-family: 'Barlow Condensed', sans-serif; font-size: 1rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 14px rgba(26,79,216,0.3); }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(26,79,216,0.4); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .match-list { display: flex; flex-direction: column; gap: 10px; }
+  .match-item { background: white; border-radius: 12px; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--gray-mid); transition: box-shadow 0.2s; animation: slideIn 0.3s ease; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+  .match-item:hover { box-shadow: 0 4px 16px rgba(26,79,216,0.12); }
+  .match-teams { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 0.95rem; }
+  .match-score { font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; color: var(--blue); letter-spacing: 2px; background: var(--blue-pale); padding: 2px 14px; border-radius: 8px; }
+  .match-date { font-size: 0.78rem; color: var(--gray-text); font-weight: 500; }
+  .delete-btn { background: none; border: none; color: #cbd5e1; cursor: pointer; font-size: 1rem; padding: 4px 8px; border-radius: 6px; transition: all 0.15s; }
+  .delete-btn:hover { color: var(--red); background: #fef2f2; }
+
+  .teams-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+  .team-card { background: white; border-radius: 14px; padding: 1.2rem 1.4rem; border: 2px solid var(--gray-mid); display: flex; align-items: center; gap: 12px; transition: border-color 0.2s, box-shadow 0.2s; animation: slideIn 0.3s ease; }
+  .team-card:hover { border-color: var(--blue-light); box-shadow: 0 4px 16px rgba(26,79,216,0.1); }
+  .team-avatar-wrap { position: relative; flex-shrink: 0; }
+  .team-avatar { width: 48px; height: 48px; background: linear-gradient(135deg, var(--blue-light), #c7d9fd); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-family: 'Bebas Neue', sans-serif; font-size: 1rem; color: var(--blue); font-weight: 800; overflow: hidden; cursor: pointer; position: relative; }
+  .team-avatar img { width: 100%; height: 100%; object-fit: contain; }
+  .team-avatar .upload-overlay { position: absolute; inset: 0; background: rgba(26,79,216,0.75); color: white; display: none; align-items: center; justify-content: center; font-size: 1.2rem; border-radius: 10px; cursor: pointer; }
+  .team-avatar:hover .upload-overlay { display: flex; }
+  .team-info { flex: 1; min-width: 0; }
+  .team-card-name { font-weight: 700; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .team-card-stats { font-size: 0.75rem; color: var(--gray-text); font-weight: 500; margin-top: 2px; }
+  .team-actions { display: flex; gap: 6px; }
+  .icon-btn { background: none; border: none; width: 30px; height: 30px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s; color: var(--gray-text); font-size: 0.9rem; }
+  .icon-btn:hover { background: var(--blue-pale); color: var(--blue); }
+  .icon-btn.danger:hover { background: #fef2f2; color: var(--red); }
+  .add-team-card { background: var(--blue-pale); border: 2px dashed var(--blue-light); border-radius: 14px; padding: 1.2rem 1.4rem; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: all 0.2s; }
+  .add-team-card:hover { border-color: var(--blue); background: var(--blue-light); }
+  .add-team-form { background: white; border-radius: 14px; padding: 1.4rem; border: 2px solid var(--blue); display: none; gap: 10px; align-items: center; box-shadow: 0 4px 16px rgba(26,79,216,0.15); }
+  .add-team-form.visible { display: flex; }
+  .add-team-form input { flex: 1; }
+  .btn-sm { padding: 10px 18px; border-radius: 10px; border: none; font-family: 'Barlow Condensed', sans-serif; font-size: 0.82rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+  .btn-sm.primary { background: var(--blue); color: white; }
+  .btn-sm.primary:hover { background: var(--blue-dark); }
+  .btn-sm.cancel { background: var(--gray); color: var(--gray-text); }
+  .btn-sm.cancel:hover { background: var(--gray-mid); }
+  .btn-danger { padding: 10px 18px; border-radius: 10px; font-family: 'Barlow Condensed', sans-serif; font-size: 0.82rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; background: #fef2f2; color: var(--red); border: 1.5px solid #fca5a5; transition: all 0.15s; }
+  .btn-danger:hover { background: #fee2e2; }
+
+  .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(80px); background: linear-gradient(135deg, #1239a8, #2563eb); color: white; padding: 12px 24px; border-radius: 50px; font-family: 'Barlow Condensed', sans-serif; font-size: 0.9rem; font-weight: 700; letter-spacing: 1px; box-shadow: 0 8px 24px rgba(26,79,216,0.4); z-index: 999; transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); pointer-events: none; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.5); z-index: 200; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+  .modal-overlay.visible { display: flex; }
+  .modal { background: white; border-radius: 20px; padding: 2rem; width: 380px; box-shadow: 0 20px 60px rgba(0,0,0,0.2); animation: modalIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); max-height: 90vh; overflow-y: auto; }
+  @keyframes modalIn { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
+  .modal-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; letter-spacing: 2px; color: var(--blue); margin-bottom: 1.2rem; }
+  .modal-input { margin-bottom: 1.2rem; }
+  .modal-input label { display: block; font-family: 'Barlow Condensed', sans-serif; font-size: 0.75rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gray-text); margin-bottom: 6px; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 0.5rem; }
+  .modal-actions .btn-sm { flex: 1; padding: 12px; }
+
+  .empty-state { text-align: center; padding: 3rem 2rem; color: var(--gray-text); }
+  .empty-state .icon { font-size: 3rem; margin-bottom: 1rem; opacity: 0.4; }
+  .empty-state p { font-size: 0.9rem; }
+
+  .stats-bar { display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .stat-chip { background: white; border-radius: 12px; padding: 12px 20px; border: 1px solid var(--gray-mid); display: flex; align-items: center; gap: 10px; box-shadow: 0 2px 8px rgba(26,79,216,0.06); }
+  .stat-chip-val { font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; color: var(--blue); line-height: 1; }
+  .stat-chip-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--gray-text); line-height: 1.3; }
+
+  .schedule-progress-bar { background: white; border-radius: 12px; padding: 14px 20px; margin-bottom: 1rem; border: 1px solid var(--gray-mid); display: flex; align-items: center; gap: 16px; font-size: 0.85rem; font-weight: 600; color: var(--gray-text); }
+  .progress-track { flex: 1; height: 8px; background: var(--gray); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(to right, #1239a8, #2563eb); border-radius: 99px; transition: width 0.4s ease; }
+  .schedule-actions { display: flex; gap: 10px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .round-block { margin-bottom: 1.2rem; }
+  .round-header { font-family: 'Barlow Condensed', sans-serif; font-size: 0.8rem; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--gray-text); margin-bottom: 8px; display: flex; align-items: center; gap: 10px; }
+  .round-header::before { content: ''; width: 3px; height: 14px; background: var(--blue); border-radius: 2px; }
+  .phase-block { margin-bottom: 2rem; }
+  .phase-heading { font-family: 'Bebas Neue', sans-serif; font-size: 1.15rem; letter-spacing: 2px; margin-bottom: 1rem; display: flex; align-items: center; gap: 10px; }
+
+  .fixture-item { background: white; border-radius: 12px; padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; border: 1.5px solid var(--gray-mid); margin-bottom: 8px; transition: all 0.2s; cursor: pointer; }
+  .fixture-item:hover:not(.played) { border-color: var(--blue-light); box-shadow: 0 4px 14px rgba(26,79,216,0.1); transform: translateY(-1px); }
+  .fixture-item.played { background: var(--blue-pale); border-color: var(--blue-light); cursor: default; }
+  .fixture-item.played:hover { transform: none; box-shadow: none; }
+  .fixture-teams { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 0.92rem; flex: 1; }
+  .fixture-home { text-align: right; flex: 1; }
+  .fixture-away { text-align: left; flex: 1; }
+  .fixture-score-box { width: 70px; text-align: center; flex-shrink: 0; }
+  .fixture-score-pending { font-size: 0.75rem; color: #94a3b8; font-weight: 600; background: var(--gray); padding: 4px 10px; border-radius: 6px; display: inline-block; }
+  .fixture-score-result { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; color: var(--blue); letter-spacing: 2px; background: white; border: 1.5px solid var(--blue-light); padding: 2px 10px; border-radius: 8px; display: inline-block; }
+  .fixture-edit-btn { margin-left: 10px; background: none; border: none; color: #cbd5e1; font-size: 0.85rem; cursor: pointer; padding: 4px 6px; border-radius: 6px; transition: all 0.15s; }
+  .fixture-edit-btn:hover { color: var(--blue); background: var(--blue-pale); }
+  .fixture-logo { width: 22px; height: 22px; border-radius: 4px; object-fit: contain; flex-shrink: 0; }
+  .fixture-initials { width: 22px; height: 22px; border-radius: 4px; background: linear-gradient(135deg, var(--blue-light), #c7d9fd); display: inline-flex; align-items: center; justify-content: center; font-family: 'Bebas Neue', sans-serif; font-size: 0.58rem; color: var(--blue); flex-shrink: 0; }
+
+  .result-modal-teams { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 1.4rem; font-weight: 700; font-size: 1rem; text-align: center; }
+  .result-modal-scores { display: flex; align-items: center; gap: 12px; justify-content: center; margin-bottom: 1.4rem; }
+  .result-modal-scores input { width: 80px; text-align: center; font-size: 1.8rem; font-family: 'Bebas Neue', sans-serif; padding: 8px 6px; }
+  .result-modal-dash { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; color: var(--gray-mid); }
+  .delete-result-btn { width: 100%; padding: 10px; background: none; border: 1.5px solid #fca5a5; color: var(--red); border-radius: 10px; font-family: 'Barlow Condensed', sans-serif; font-size: 0.85rem; font-weight: 700; letter-spacing: 1px; cursor: pointer; margin-top: 8px; transition: all 0.15s; }
+  .delete-result-btn:hover { background: #fef2f2; }
+
+  .logo-upload-row { display: flex; align-items: center; gap: 14px; margin-bottom: 1.2rem; background: var(--blue-pale); border-radius: 12px; padding: 12px; }
+  .logo-preview { width: 56px; height: 56px; border-radius: 10px; background: white; border: 2px dashed var(--blue-light); display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
+  .logo-preview img { width: 100%; height: 100%; object-fit: contain; }
+  .logo-preview span { font-size: 1.6rem; opacity: 0.5; }
+  .logo-upload-btns { display: flex; flex-direction: column; gap: 6px; }
+  .btn-outline { padding: 7px 12px; border: 2px solid var(--blue-light); color: var(--blue); background: white; border-radius: 8px; font-family: 'Barlow Condensed', sans-serif; font-size: 0.78rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; transition: all 0.15s; }
+  .btn-outline:hover { background: var(--blue-pale); border-color: var(--blue); }
+  .btn-outline.danger { color: var(--red); border-color: #fca5a5; }
+  .btn-outline.danger:hover { background: #fef2f2; }
+
+  /* Admin section */
+  .user-list-item { display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px solid var(--gray); }
+  .user-list-item:last-child { border-bottom:none; }
+  .user-role-badge { font-family:'Barlow Condensed',sans-serif; font-size:0.72rem; font-weight:700; letter-spacing:1px; text-transform:uppercase; padding:3px 10px; border-radius:20px; }
+  .role-admin { background:#dbeafe; color:var(--blue-dark); }
+  .role-editor { background:#dcfce7; color:#15803d; }
+  .role-viewer { background:var(--gray); color:var(--gray-text); }
+  .role-pending { background:#fef3c7; color:#92400e; }
+
+  /* Disable editing for viewers */
+  body.readonly .edit-only { display: none !important; }
+  body.readonly select, body.readonly input { pointer-events: none; opacity: 0.7; }
+  body.readonly .btn-primary, body.readonly .btn-sm.primary, body.readonly .btn-danger { display: none !important; }
+  body.readonly .fixture-item:not(.played) { cursor: default; pointer-events: none; }
+  body.readonly .fixture-edit-btn { display: none; }
+
+  @media (max-width: 640px) {
+    .header-nav { gap: 2px; }
+    .nav-btn { padding: 7px 10px; font-size: 0.75rem; }
+    .logo-text { font-size: 1.5rem; }
+    .user-name { display: none; }
+    .sync-indicator span { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── AUTH SCREEN ─────────────────────────────────────────────────── -->
+<div id="authScreen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-badge">
+        <svg viewBox="0 0 38 38" fill="none">
+          <circle cx="19" cy="19" r="18" fill="white" opacity="0.15"/>
+          <polygon points="19,4 23,14 34,14 25,21 28,31 19,24 10,31 13,21 4,14 15,14" fill="white"/>
+        </svg>
+      </div>
+      <div class="auth-title">PES League</div>
+      <div class="auth-sub">Pro Evolution Season</div>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="loginForm">
+      <div class="auth-form-title">Sign In</div>
+      <div class="auth-error" id="loginError"></div>
+      <div class="auth-input-group">
+        <label>Username</label>
+        <input class="auth-input" type="text" id="loginUser" placeholder="your username" autocomplete="username">
+      </div>
+      <div class="auth-input-group">
+        <label>Password</label>
+        <input class="auth-input" type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <button class="auth-btn" onclick="doLogin()">Sign In</button>
+      <div class="auth-switch">No account? <a onclick="showRegister()">Request Access</a></div>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="registerForm" style="display:none">
+      <div class="auth-form-title">Request Access</div>
+      <div class="auth-error" id="registerError"></div>
+      <div class="auth-input-group">
+        <label>Your Name</label>
+        <input class="auth-input" type="text" id="regName" placeholder="e.g. Soufiane">
+      </div>
+      <div class="auth-input-group">
+        <label>Username</label>
+        <input class="auth-input" type="text" id="regUser" placeholder="choose a username">
+      </div>
+      <div class="auth-input-group">
+        <label>Password</label>
+        <input class="auth-input" type="password" id="regPass" placeholder="choose a password">
+      </div>
+      <button class="auth-btn" onclick="doRegister()">Send Request</button>
+      <div class="auth-switch">Already have access? <a onclick="showLogin()">Sign In</a></div>
+      <div class="access-request-banner" id="requestSentBanner">
+        ✅ Request sent! The admin will review and approve your access.
+      </div>
+    </div>
+
+    <div class="auth-loading" id="authLoading" style="display:none">
+      <div class="spinner"></div> <span>Connecting...</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── READONLY NOTICE ─────────────────────────────────────────────── -->
+<div id="readonlyNotice" style="display:none" class="readonly-notice">
+  👁️ You are in <strong>view-only mode</strong>. Contact the admin to request edit access.
+</div>
+
+<!-- ── APP ────────────────────────────────────────────────────────── -->
+<div id="appShell" style="display:none">
+<header>
+  <div class="logo">
+    <div class="logo-badge">
+      <svg viewBox="0 0 28 28" fill="none">
+        <circle cx="14" cy="14" r="13" fill="#1a4fd8"/>
+        <polygon points="14,5 17,11 23,11 18,15 20,21 14,17 8,21 10,15 5,11 11,11" fill="white" stroke="white" stroke-width="0.5"/>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-text">PES</div>
+      <div class="logo-sub">Pro Evolution Season</div>
+    </div>
+  </div>
+  <nav class="header-nav">
+    <button class="nav-btn active" onclick="showSection('table')">🏆 Table</button>
+    <button class="nav-btn" onclick="showSection('schedule')">📅 Schedule</button>
+    <button class="nav-btn edit-only" onclick="showSection('matches')">⚽ Results</button>
+    <button class="nav-btn" onclick="showSection('teams')">👕 Teams</button>
+    <button class="nav-btn admin-badge edit-only" id="adminNavBtn" onclick="showSection('admin')" style="display:none">
+      ⚙️ Admin<span class="notif-dot" id="adminNotifDot"></span>
+    </button>
+  </nav>
+  <div class="header-right">
+    <div class="sync-indicator">
+      <div class="sync-dot" id="syncDot"></div>
+      <span id="syncLabel">Synced</span>
+    </div>
+    <div class="user-chip" onclick="showUserMenu()">
+      <div class="user-avatar" id="headerAvatar">?</div>
+      <div class="user-name" id="headerName">—</div>
+    </div>
+    <button class="logout-btn" onclick="doLogout()" title="Logout">↩</button>
+  </div>
+</header>
+
+<main>
+  <!-- LEAGUE TABLE -->
+  <div id="section-table" class="section visible">
+    <div class="section-title">League Standings</div>
+    <div class="stats-bar" id="statsBar"></div>
+    <div class="table-card">
+      <table>
+        <thead><tr>
+          <th>#</th><th style="text-align:left">Team</th>
+          <th>MP</th><th>W</th><th>D</th><th>L</th>
+          <th>GF</th><th>GA</th><th>GD</th><th>Pts</th>
+        </tr></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SCHEDULE -->
+  <div id="section-schedule" class="section">
+    <div class="section-title">Season Fixture Program</div>
+    <div id="scheduleProgress" class="schedule-progress-bar"></div>
+    <div class="schedule-actions edit-only">
+      <button class="btn-sm primary" onclick="regenerateFixtures()">🔄 Regenerate Fixtures</button>
+      <button class="btn-danger" onclick="clearAllResults()">🗑️ Clear All Results</button>
+    </div>
+    <div id="scheduleContainer"></div>
+  </div>
+
+  <!-- MATCH ENTRY -->
+  <div id="section-matches" class="section edit-only">
+    <div class="section-title">Add Match Result</div>
+    <div class="match-card">
+      <div class="match-row">
+        <div class="team-select-group"><label>Home Team</label><select id="homeTeam"></select></div>
+        <div class="vs-badge">VS</div>
+        <div class="team-select-group"><label>Away Team</label><select id="awayTeam"></select></div>
+      </div>
+      <div class="score-row">
+        <div class="score-input-group"><label>Home Goals</label><input type="number" id="homeGoals" min="0" value="0"></div>
+        <div class="score-dash">—</div>
+        <div class="score-input-group"><label>Away Goals</label><input type="number" id="awayGoals" min="0" value="0"></div>
+      </div>
+      <button class="btn-primary" onclick="addMatch()">⚽ Add Result</button>
+    </div>
+    <div class="section-title" style="margin-top:2rem">Match History</div>
+    <div class="match-list" id="matchList"></div>
+  </div>
+
+  <!-- TEAMS -->
+  <div id="section-teams" class="section">
+    <div class="section-title">Teams</div>
+    <div class="teams-grid" id="teamsGrid"></div>
+    <div class="add-team-form edit-only" id="addTeamForm">
+      <input type="text" id="newTeamName" placeholder="Team name..." maxlength="30">
+      <button class="btn-sm primary" onclick="confirmAddTeam()">Add</button>
+      <button class="btn-sm cancel" onclick="hideAddTeamForm()">Cancel</button>
+    </div>
+    <div class="add-team-card edit-only" id="addTeamCard" onclick="showAddTeamForm()">
+      <div style="width:42px;height:42px;background:var(--blue-pale);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:var(--blue);">+</div>
+      <span style="font-weight:700;color:var(--blue);">Add New Team</span>
+    </div>
+  </div>
+
+  <!-- ADMIN -->
+  <div id="section-admin" class="section">
+    <div class="section-title">Admin Panel</div>
+
+    <div style="background:white;border-radius:16px;padding:1.5rem;box-shadow:0 4px 24px rgba(26,79,216,0.1);border:1px solid var(--gray-mid);margin-bottom:1.5rem;">
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.8rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--gray-text);margin-bottom:1rem;">
+        ⏳ Pending Access Requests
+      </div>
+      <div id="pendingList"><div class="empty-state" style="padding:1.5rem"><div class="icon">✅</div><p>No pending requests</p></div></div>
+    </div>
+
+    <div style="background:white;border-radius:16px;padding:1.5rem;box-shadow:0 4px 24px rgba(26,79,216,0.1);border:1px solid var(--gray-mid);">
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.8rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--gray-text);margin-bottom:1rem;">
+        👥 All Users
+      </div>
+      <div id="usersList"></div>
+    </div>
+  </div>
+</main>
+</div>
+
+<!-- EDIT TEAM MODAL -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <div class="modal-title">✏️ Edit Team</div>
+    <div class="logo-upload-row">
+      <div class="logo-preview" id="editLogoPreview"><span>🛡️</span></div>
+      <div class="logo-upload-btns">
+        <button class="btn-outline" onclick="document.getElementById('editLogoFile').click()">📷 Upload Logo</button>
+        <input type="file" id="editLogoFile" accept="image/*" onchange="handleEditLogoUpload(event)" style="display:none">
+        <button class="btn-outline danger" onclick="removeEditLogo()">✕ Remove Logo</button>
+        <div style="font-size:0.7rem;color:var(--gray-text);">PNG, JPG or SVG</div>
+      </div>
+    </div>
+    <div class="modal-input">
+      <label>Team Name</label>
+      <input type="text" id="editTeamName" maxlength="30">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-sm primary" onclick="confirmEditTeam()">Save</button>
+      <button class="btn-sm cancel" onclick="closeEditModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT MODAL -->
+<div class="modal-overlay" id="resultModal">
+  <div class="modal">
+    <div class="modal-title">⚽ Enter Result</div>
+    <div class="result-modal-teams" id="resultModalTeams"></div>
+    <div class="result-modal-scores">
+      <input type="number" id="resultHome" min="0" value="0">
+      <div class="result-modal-dash">—</div>
+      <input type="number" id="resultAway" min="0" value="0">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-sm primary" onclick="confirmResult()">Save Result</button>
+      <button class="btn-sm cancel" onclick="closeResultModal()">Cancel</button>
+    </div>
+    <button class="delete-result-btn" id="deleteResultBtn" style="display:none" onclick="deleteFixtureResult()">🗑️ Remove Result</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════
+//  CONFIGURATION — EDIT THESE VALUES BEFORE DEPLOYING
+// ═══════════════════════════════════════════════════════════════════
+const CONFIG = {
+  // The one admin account that's always there. Change these!
+  ADMIN_USERNAME: 'admin',
+  ADMIN_PASSWORD: 'pesleague2025',  // ← CHANGE THIS
+  // Cloud storage key prefix (keep as-is or rename per league)
+  STORAGE_KEY: 'pesleague_v1',
+};
+
+// ═══════════════════════════════════════════════════════════════════
+//  CLOUD STORAGE  (uses Anthropic artifacts storage API)
+// ═══════════════════════════════════════════════════════════════════
+async function cloudGet(key) {
+  try {
+    const r = await window.storage.get(CONFIG.STORAGE_KEY + ':' + key, true);
+    return r ? JSON.parse(r.value) : null;
+  } catch(e) { return null; }
+}
+async function cloudSet(key, val) {
+  try {
+    await window.storage.set(CONFIG.STORAGE_KEY + ':' + key, JSON.stringify(val), true);
+    return true;
+  } catch(e) { return false; }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  AUTH STATE
+// ═══════════════════════════════════════════════════════════════════
+let currentUser = null; // { username, role: 'admin'|'editor'|'viewer' }
+
+function getSession() {
+  try { const s = localStorage.getItem('pes_session'); return s ? JSON.parse(s) : null; } catch(e) { return null; }
+}
+function setSession(u) {
+  try { localStorage.setItem('pes_session', JSON.stringify(u)); } catch(e) {}
+}
+function clearSession() {
+  try { localStorage.removeItem('pes_session'); } catch(e) {}
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  AUTH FUNCTIONS
+// ═══════════════════════════════════════════════════════════════════
+function showLogin() {
+  document.getElementById('loginForm').style.display = '';
+  document.getElementById('registerForm').style.display = 'none';
+}
+function showRegister() {
+  document.getElementById('loginForm').style.display = 'none';
+  document.getElementById('registerForm').style.display = '';
+}
+
+async function doLogin() {
+  const username = document.getElementById('loginUser').value.trim();
+  const password = document.getElementById('loginPass').value;
+  const errEl = document.getElementById('loginError');
+  errEl.classList.remove('show');
+  if (!username || !password) { showAuthError(errEl, 'Please fill in all fields'); return; }
+
+  setAuthLoading(true);
+
+  // Check admin
+  if (username === CONFIG.ADMIN_USERNAME && password === CONFIG.ADMIN_PASSWORD) {
+    currentUser = { username, role: 'admin' };
+    setSession(currentUser);
+    setAuthLoading(false);
+    await bootApp();
+    return;
+  }
+
+  // Check registered users
+  const users = await cloudGet('users') || [];
+  const user = users.find(u => u.username === username);
+  if (!user) { setAuthLoading(false); showAuthError(errEl, 'User not found'); return; }
+  if (user.password !== btoa(password)) { setAuthLoading(false); showAuthError(errEl, 'Incorrect password'); return; }
+  if (user.role === 'pending') { setAuthLoading(false); showAuthError(errEl, 'Your access request is pending admin approval'); return; }
+
+  currentUser = { username, role: user.role };
+  setSession(currentUser);
+  setAuthLoading(false);
+  await bootApp();
+}
+
+async function doRegister() {
+  const name = document.getElementById('regName').value.trim();
+  const username = document.getElementById('regUser').value.trim().toLowerCase();
+  const password = document.getElementById('regPass').value;
+  const errEl = document.getElementById('registerError');
+  errEl.classList.remove('show');
+
+  if (!name || !username || !password) { showAuthError(errEl, 'Please fill in all fields'); return; }
+  if (username === CONFIG.ADMIN_USERNAME) { showAuthError(errEl, 'That username is reserved'); return; }
+  if (password.length < 4) { showAuthError(errEl, 'Password must be at least 4 characters'); return; }
+
+  setAuthLoading(true);
+  const users = await cloudGet('users') || [];
+  if (users.find(u => u.username === username)) { setAuthLoading(false); showAuthError(errEl, 'Username already taken'); return; }
+
+  users.push({ username, name, password: btoa(password), role: 'pending' });
+  await cloudSet('users', users);
+  setAuthLoading(false);
+  document.getElementById('requestSentBanner').classList.add('show');
+  document.getElementById('regName').value = '';
+  document.getElementById('regUser').value = '';
+  document.getElementById('regPass').value = '';
+}
+
+function showAuthError(el, msg) { el.textContent = msg; el.classList.add('show'); }
+function setAuthLoading(on) { document.getElementById('authLoading').style.display = on ? 'flex' : 'none'; }
+
+function doLogout() {
+  clearSession();
+  currentUser = null;
+  document.getElementById('appShell').style.display = 'none';
+  document.getElementById('authScreen').classList.remove('hidden');
+  showLogin();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  APP BOOT
+// ═══════════════════════════════════════════════════════════════════
+async function bootApp() {
+  setSyncStatus('syncing');
+  await loadState();
+  setSyncStatus('ok');
+
+  // Set up UI for role
+  const isEditor = currentUser.role === 'admin' || currentUser.role === 'editor';
+  if (!isEditor) {
+    document.body.classList.add('readonly');
+    document.getElementById('readonlyNotice').style.display = '';
+  } else {
+    document.body.classList.remove('readonly');
+    document.getElementById('readonlyNotice').style.display = 'none';
+  }
+  if (currentUser.role === 'admin') {
+    document.getElementById('adminNavBtn').style.display = '';
+  }
+
+  // Header
+  const initials = currentUser.username.slice(0,2).toUpperCase();
+  document.getElementById('headerAvatar').textContent = initials;
+  document.getElementById('headerName').textContent = currentUser.username;
+
+  // Hide auth, show app
+  document.getElementById('authScreen').classList.add('hidden');
+  document.getElementById('appShell').style.display = '';
+
+  renderTable();
+  if (currentUser.role === 'admin') checkPendingRequests();
+
+  // Auto-refresh every 30 seconds
+  setInterval(async () => {
+    setSyncStatus('syncing');
+    await loadState();
+    setSyncStatus('ok');
+    renderTable();
+    checkPendingRequests();
+  }, 30000);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  SYNC STATUS
+// ═══════════════════════════════════════════════════════════════════
+function setSyncStatus(status) {
+  const dot = document.getElementById('syncDot');
+  const label = document.getElementById('syncLabel');
+  dot.className = 'sync-dot' + (status === 'syncing' ? ' syncing' : status === 'error' ? ' error' : '');
+  label.textContent = status === 'syncing' ? 'Syncing...' : status === 'error' ? 'Offline' : 'Synced';
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  ADMIN HELPERS
+// ═══════════════════════════════════════════════════════════════════
+async function checkPendingRequests() {
+  const users = await cloudGet('users') || [];
+  const pending = users.filter(u => u.role === 'pending');
+  const dot = document.getElementById('adminNotifDot');
+  if (pending.length > 0) dot.classList.add('show'); else dot.classList.remove('show');
+}
+
+async function renderAdminPanel() {
+  const users = await cloudGet('users') || [];
+  const pending = users.filter(u => u.role === 'pending');
+  const approved = users.filter(u => u.role !== 'pending');
+
+  // Pending
+  const pendingEl = document.getElementById('pendingList');
+  if (pending.length === 0) {
+    pendingEl.innerHTML = '<div class="empty-state" style="padding:1.5rem"><div class="icon">✅</div><p>No pending requests</p></div>';
+  } else {
+    pendingEl.innerHTML = pending.map(u => `
+      <div class="user-list-item">
+        <div>
+          <div style="font-weight:700">${u.name || u.username}</div>
+          <div style="font-size:0.75rem;color:var(--gray-text)">@${u.username}</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="btn-sm primary" onclick="approveUser('${u.username}','editor')">✅ Editor</button>
+          <button class="btn-sm cancel" onclick="approveUser('${u.username}','viewer')">👁 Viewer</button>
+          <button class="btn-danger" style="padding:6px 10px;" onclick="denyUser('${u.username}')">✕</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // All users
+  const usersEl = document.getElementById('usersList');
+  const allEntries = [
+    { username: CONFIG.ADMIN_USERNAME, name: 'Admin', role: 'admin' },
+    ...approved
+  ];
+  usersEl.innerHTML = allEntries.map(u => `
+    <div class="user-list-item">
+      <div>
+        <div style="font-weight:700">${u.name || u.username}</div>
+        <div style="font-size:0.75rem;color:var(--gray-text)">@${u.username}</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="user-role-badge role-${u.role}">${u.role}</span>
+        ${u.username !== CONFIG.ADMIN_USERNAME ? `
+          <button class="btn-sm ${u.role==='editor'?'cancel':'primary'}" onclick="setUserRole('${u.username}','${u.role==='editor'?'viewer':'editor'}')">
+            ${u.role === 'editor' ? '→ Viewer' : '→ Editor'}
+          </button>
+          <button class="btn-danger" style="padding:6px 10px;" onclick="removeUser('${u.username}')">✕</button>
+        ` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+async function approveUser(username, role) {
+  const users = await cloudGet('users') || [];
+  const u = users.find(x => x.username === username);
+  if (u) u.role = role;
+  await cloudSet('users', users);
+  showToast(`✅ ${username} approved as ${role}`);
+  renderAdminPanel();
+  checkPendingRequests();
+}
+async function denyUser(username) {
+  const users = await cloudGet('users') || [];
+  const filtered = users.filter(x => x.username !== username);
+  await cloudSet('users', filtered);
+  showToast(`🗑️ ${username} denied`);
+  renderAdminPanel();
+  checkPendingRequests();
+}
+async function setUserRole(username, role) {
+  const users = await cloudGet('users') || [];
+  const u = users.find(x => x.username === username);
+  if (u) u.role = role;
+  await cloudSet('users', users);
+  showToast(`Updated ${username} → ${role}`);
+  renderAdminPanel();
+}
+async function removeUser(username) {
+  if (!confirm(`Remove user "${username}"?`)) return;
+  const users = await cloudGet('users') || [];
+  await cloudSet('users', users.filter(x => x.username !== username));
+  showToast(`🗑️ ${username} removed`);
+  renderAdminPanel();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  LEAGUE STATE  (saved to cloud)
+// ═══════════════════════════════════════════════════════════════════
+const DEFAULT_TEAMS = [
+  { id: 1, name: 'Soufiane', logo: null },
+  { id: 2, name: 'Twist', logo: null },
+  { id: 3, name: 'Talaba Tetouan', logo: null }
+];
+
+let teams = [], matches = [], nextTeamId = 4, fixtures = [];
+
+async function loadState() {
+  const s = await cloudGet('state');
+  if (s) {
+    teams      = s.teams      || DEFAULT_TEAMS.map(t => ({...t}));
+    matches    = s.matches    || [];
+    nextTeamId = s.nextTeamId || 4;
+    fixtures   = s.fixtures   || [];
+  } else {
+    teams = DEFAULT_TEAMS.map(t => ({...t}));
+    matches = []; nextTeamId = 4; fixtures = [];
+    if (fixtures.length === 0 && teams.length >= 2) fixtures = generateFixtures();
+    await saveState();
+  }
+  teams.forEach(t => { if (!('logo' in t)) t.logo = null; });
+  if (fixtures.length === 0 && teams.length >= 2) { fixtures = generateFixtures(); await saveState(); }
+}
+
+async function saveState() {
+  setSyncStatus('syncing');
+  const ok = await cloudSet('state', { teams, matches, nextTeamId, fixtures });
+  setSyncStatus(ok ? 'ok' : 'error');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  LOGO HELPERS (same as original)
+// ═══════════════════════════════════════════════════════════════════
+function getInitials(name) { return name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2); }
+function teamLogoHTML(team, size) {
+  size = size || 24;
+  if (team && team.logo) return '<img src="' + team.logo + '" style="width:' + size + 'px;height:' + size + 'px;border-radius:4px;object-fit:contain;" alt="">';
+  const ini = team ? getInitials(team.name) : '?';
+  return '<span class="team-initials-sm" style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size*0.55) + 'px;">' + ini + '</span>';
+}
+function fixtureLogoHTML(team) {
+  if (team && team.logo) return '<img src="' + team.logo + '" class="fixture-logo" alt="">';
+  const ini = team ? getInitials(team.name) : '?';
+  return '<span class="fixture-initials">' + ini + '</span>';
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  FIXTURE GENERATOR
+// ═══════════════════════════════════════════════════════════════════
+function roundRobinSchedule(ids) {
+  const list = ids.slice();
+  if (list.length % 2 !== 0) list.push(null);
+  const half = list.length / 2, rounds = [], total = list.length - 1;
+  for (let r = 0; r < total; r++) {
+    const pairs = [];
+    for (let i = 0; i < half; i++) {
+      const h = list[i], a = list[list.length-1-i];
+      if (h !== null && a !== null) pairs.push([h,a]);
+    }
+    rounds.push(pairs);
+    const last = list.splice(list.length-1,1)[0];
+    list.splice(1,0,last);
+  }
+  return rounds;
+}
+function generateFixtures() {
+  const ids = teams.map(t => t.id);
+  if (ids.length < 2) return [];
+  const leg1 = roundRobinSchedule(ids.slice());
+  const leg2 = leg1.map(r => r.map(p => [p[1],p[0]]));
+  const leg3 = leg1.map(r => r.map(p => [p[0],p[1]]));
+  let fxList = [], fxId = Date.now();
+  function addPhase(rounds, phase) {
+    rounds.forEach((round, ri) => round.forEach(pair => {
+      fxList.push({ id: fxId++, phase, round: ri+1, homeId: pair[0], awayId: pair[1], homeGoals: null, awayGoals: null });
+    }));
+  }
+  addPhase(leg1,1); addPhase(leg2,2); addPhase(leg3,3);
+  return fxList;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  NAV
+// ═══════════════════════════════════════════════════════════════════
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('visible'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('section-' + id).classList.add('visible');
+  // Match button
+  const map = ['table','schedule','matches','teams','admin'];
+  const btns = document.querySelectorAll('.nav-btn');
+  btns.forEach(b => { if (b.textContent.toLowerCase().includes(id.slice(0,4))) b.classList.add('active'); });
+  if (id === 'table')    renderTable();
+  if (id === 'schedule') renderSchedule();
+  if (id === 'matches')  { renderSelects(); renderMatches(); }
+  if (id === 'teams')    renderTeams();
+  if (id === 'admin')    renderAdminPanel();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  STANDINGS
+// ═══════════════════════════════════════════════════════════════════
+function computeStandings() {
+  const stats = {};
+  teams.forEach(t => { stats[t.id] = { id:t.id, name:t.name, mp:0, w:0, d:0, l:0, gf:0, ga:0, pts:0 }; });
+  fixtures.forEach(f => {
+    if (f.homeGoals === null) return;
+    if (!stats[f.homeId] || !stats[f.awayId]) return;
+    const h = stats[f.homeId], a = stats[f.awayId];
+    h.mp++; a.mp++;
+    h.gf += f.homeGoals; h.ga += f.awayGoals;
+    a.gf += f.awayGoals; a.ga += f.homeGoals;
+    if (f.homeGoals > f.awayGoals)      { h.w++; h.pts+=3; a.l++; }
+    else if (f.homeGoals < f.awayGoals) { a.w++; a.pts+=3; h.l++; }
+    else                                { h.d++; a.d++; h.pts++; a.pts++; }
+  });
+  return Object.values(stats).sort((a,b) => {
+    if (b.pts !== a.pts) return b.pts - a.pts;
+    const gdA = a.gf-a.ga, gdB = b.gf-b.ga;
+    if (gdB !== gdA) return gdB - gdA;
+    return b.gf - a.gf;
+  });
+}
+
+function renderTable() {
+  const standings = computeStandings();
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = '';
+  standings.forEach((t, i) => {
+    const team = teams.find(x => x.id === t.id);
+    const gd = t.gf - t.ga;
+    const gdClass = gd > 0 ? 'gd-pos' : gd < 0 ? 'gd-neg' : 'gd-zero';
+    const gdStr = gd > 0 ? '+'+gd : String(gd);
+    const row = document.createElement('tr');
+    row.innerHTML =
+      '<td><span class="rank ' + (['rank-1','rank-2','rank-3'][i]||'') + '">' + (i+1) + '</span></td>' +
+      '<td><span class="team-name-cell">' + teamLogoHTML(team) + ' ' + t.name + '</span></td>' +
+      '<td>' + t.mp + '</td><td class="w-cell">' + t.w + '</td>' +
+      '<td class="d-cell">' + t.d + '</td><td class="l-cell">' + t.l + '</td>' +
+      '<td>' + t.gf + '</td><td>' + t.ga + '</td>' +
+      '<td class="' + gdClass + '">' + gdStr + '</td>' +
+      '<td class="pts-cell">' + t.pts + '</td>';
+    tbody.appendChild(row);
+  });
+  const played = fixtures.filter(f => f.homeGoals !== null).length;
+  const totalGoals = fixtures.reduce((s,f) => f.homeGoals !== null ? s+f.homeGoals+f.awayGoals : s, 0);
+  const leader = standings[0];
+  document.getElementById('statsBar').innerHTML =
+    '<div class="stat-chip"><div class="stat-chip-val">' + teams.length + '</div><div class="stat-chip-label">Teams<br>Registered</div></div>' +
+    '<div class="stat-chip"><div class="stat-chip-val">' + played + '</div><div class="stat-chip-label">Matches<br>Played</div></div>' +
+    '<div class="stat-chip"><div class="stat-chip-val">' + totalGoals + '</div><div class="stat-chip-label">Total<br>Goals</div></div>' +
+    (leader ? '<div class="stat-chip"><div class="stat-chip-val" style="font-size:1rem;color:var(--gold)">🏆</div><div class="stat-chip-label">Leader:<br>' + leader.name + '</div></div>' : '');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  SCHEDULE RENDER (same as original)
+// ═══════════════════════════════════════════════════════════════════
+function renderSchedule() {
+  const container = document.getElementById('scheduleContainer');
+  const progressBar = document.getElementById('scheduleProgress');
+  const isEditor = currentUser && (currentUser.role === 'admin' || currentUser.role === 'editor');
+  if (fixtures.length === 0) {
+    container.innerHTML = '<div class="empty-state"><div class="icon">📅</div><p>No fixtures yet.</p></div>';
+    progressBar.innerHTML = ''; return;
+  }
+  const played = fixtures.filter(f => f.homeGoals !== null).length;
+  const pct = Math.round((played/fixtures.length)*100);
+  progressBar.innerHTML =
+    '<span>' + played + ' / ' + fixtures.length + ' played</span>' +
+    '<div class="progress-track"><div class="progress-fill" style="width:'+pct+'%"></div></div>' +
+    '<span>' + pct + '%</span>';
+  const phaseLabels = {1:'🏠 Phase 1 — 1st Leg',2:'✈️ Phase 2 — 2nd Leg',3:'🔥 Phase 3 — 3rd Leg'};
+  const phaseColors = {1:'var(--blue)',2:'var(--green)',3:'var(--gold)'};
+  let html = '';
+  [1,2,3].forEach(ph => {
+    const phaseFx = fixtures.filter(f => f.phase === ph);
+    if (!phaseFx.length) return;
+    const maxRound = Math.max(...phaseFx.map(f => f.round));
+    html += '<div class="phase-block"><div class="phase-heading" style="color:'+phaseColors[ph]+'">' + phaseLabels[ph] + '</div>';
+    for (let r = 1; r <= maxRound; r++) {
+      const roundFx = phaseFx.filter(f => f.round === r);
+      if (!roundFx.length) continue;
+      html += '<div class="round-block"><div class="round-header">Matchday ' + r + '</div>';
+      roundFx.forEach(f => {
+        const ht = teams.find(t => t.id === f.homeId), at = teams.find(t => t.id === f.awayId);
+        if (!ht || !at) return;
+        const isPlayed = f.homeGoals !== null;
+        const scoreBox = isPlayed
+          ? '<span class="fixture-score-result">' + f.homeGoals + ' - ' + f.awayGoals + '</span>'
+          : '<span class="fixture-score-pending">VS</span>';
+        const editBtn = isPlayed && isEditor ? '<button class="fixture-edit-btn" onclick="event.stopPropagation();openResultModal('+f.id+')">✏️</button>' : '';
+        const clickAttr = (!isPlayed && isEditor) ? 'onclick="openResultModal('+f.id+')"' : '';
+        html += '<div class="fixture-item ' + (isPlayed?'played':'') + '" ' + clickAttr + '>' +
+          '<div class="fixture-teams">' + fixtureLogoHTML(ht) +
+          '<span class="fixture-home">' + ht.name + '</span>' +
+          '<div class="fixture-score-box">' + scoreBox + '</div>' +
+          '<span class="fixture-away">' + at.name + '</span>' + fixtureLogoHTML(at) +
+          '</div>' + editBtn + '</div>';
+      });
+      html += '</div>';
+    }
+    html += '</div>';
+  });
+  container.innerHTML = html;
+}
+
+async function regenerateFixtures() {
+  if (!confirm('Regenerate all fixtures? Existing results will be lost.')) return;
+  fixtures = generateFixtures(); matches = [];
+  await saveState(); renderSchedule(); renderTable(); renderMatches();
+  showToast('🔄 Fixtures regenerated!');
+}
+async function clearAllResults() {
+  if (!confirm('Clear all results? Fixtures will stay.')) return;
+  fixtures.forEach(f => { f.homeGoals = null; f.awayGoals = null; });
+  matches = [];
+  await saveState(); renderSchedule(); renderTable(); renderMatches();
+  showToast('🗑️ All results cleared');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  RESULT MODAL
+// ═══════════════════════════════════════════════════════════════════
+let editingFixture = null;
+function openResultModal(fixtureId) {
+  editingFixture = fixtures.find(f => f.id === fixtureId);
+  if (!editingFixture) return;
+  const h = teams.find(t => t.id === editingFixture.homeId), a = teams.find(t => t.id === editingFixture.awayId);
+  const phaseTag = ['','1st Leg','2nd Leg','3rd Leg'][editingFixture.phase] || '';
+  document.getElementById('resultModalTeams').innerHTML =
+    teamLogoHTML(h,28) + ' <strong>' + h.name + '</strong>' +
+    '<span style="color:var(--gray-text);font-size:0.8rem"> vs </span>' +
+    '<strong>' + a.name + '</strong> ' + teamLogoHTML(a,28) +
+    '<span style="font-size:0.72rem;color:var(--gray-text);margin-left:4px">('+phaseTag+')</span>';
+  document.getElementById('resultHome').value = editingFixture.homeGoals !== null ? editingFixture.homeGoals : 0;
+  document.getElementById('resultAway').value = editingFixture.awayGoals !== null ? editingFixture.awayGoals : 0;
+  document.getElementById('deleteResultBtn').style.display = editingFixture.homeGoals !== null ? 'block' : 'none';
+  document.getElementById('resultModal').classList.add('visible');
+  setTimeout(() => document.getElementById('resultHome').focus(), 100);
+}
+function closeResultModal() { document.getElementById('resultModal').classList.remove('visible'); editingFixture = null; }
+async function confirmResult() {
+  if (!editingFixture) return;
+  const hg = parseInt(document.getElementById('resultHome').value) || 0;
+  const ag = parseInt(document.getElementById('resultAway').value) || 0;
+  if (hg < 0 || ag < 0) { showToast('Goals cannot be negative'); return; }
+  editingFixture.homeGoals = hg; editingFixture.awayGoals = ag;
+  const h = teams.find(t => t.id === editingFixture.homeId), a = teams.find(t => t.id === editingFixture.awayId);
+  const existing = matches.find(m => m.fixtureId === editingFixture.id);
+  if (existing) { existing.homeGoals = hg; existing.awayGoals = ag; }
+  else matches.unshift({ id: Date.now(), fixtureId: editingFixture.id, homeId: h.id, awayId: a.id, homeGoals: hg, awayGoals: ag, homeName: h.name, awayName: a.name, date: new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short'}) });
+  await saveState(); closeResultModal(); renderSchedule(); renderTable(); renderMatches();
+  showToast('✅ ' + h.name + ' ' + hg + ' - ' + ag + ' ' + a.name);
+}
+async function deleteFixtureResult() {
+  if (!editingFixture) return;
+  matches = matches.filter(m => m.fixtureId !== editingFixture.id);
+  editingFixture.homeGoals = null; editingFixture.awayGoals = null;
+  await saveState(); closeResultModal(); renderSchedule(); renderTable(); renderMatches();
+  showToast('Result removed');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  MATCH ENTRY
+// ═══════════════════════════════════════════════════════════════════
+function renderSelects() {
+  ['homeTeam','awayTeam'].forEach(id => {
+    const sel = document.getElementById(id);
+    sel.innerHTML = teams.map(t => '<option value="'+t.id+'">'+t.name+'</option>').join('');
+  });
+  if (teams.length > 1) document.getElementById('awayTeam').selectedIndex = 1;
+}
+async function addMatch() {
+  const homeId = parseInt(document.getElementById('homeTeam').value);
+  const awayId = parseInt(document.getElementById('awayTeam').value);
+  const homeGoals = parseInt(document.getElementById('homeGoals').value) || 0;
+  const awayGoals = parseInt(document.getElementById('awayGoals').value) || 0;
+  if (homeId === awayId) { showToast('Select two different teams!'); return; }
+  const h = teams.find(t => t.id === homeId), a = teams.find(t => t.id === awayId);
+  const fx = fixtures.find(f => f.homeId === homeId && f.awayId === awayId && f.homeGoals === null);
+  if (fx) { fx.homeGoals = homeGoals; fx.awayGoals = awayGoals; }
+  matches.unshift({ id: Date.now(), fixtureId: fx?fx.id:null, homeId, awayId, homeGoals, awayGoals, homeName: h.name, awayName: a.name, date: new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short'}) });
+  document.getElementById('homeGoals').value = 0;
+  document.getElementById('awayGoals').value = 0;
+  await saveState(); renderMatches(); renderTable(); if(fx) renderSchedule();
+  showToast('⚽ ' + h.name + ' ' + homeGoals + ' - ' + awayGoals + ' ' + a.name);
+}
+function renderMatches() {
+  const list = document.getElementById('matchList');
+  const isEditor = currentUser && (currentUser.role === 'admin' || currentUser.role === 'editor');
+  if (!matches.length) { list.innerHTML = '<div class="empty-state"><div class="icon">📋</div><p>No matches yet.</p></div>'; return; }
+  list.innerHTML = matches.map(m =>
+    '<div class="match-item"><div class="match-teams"><span>'+m.homeName+'</span><div class="match-score">'+m.homeGoals+' - '+m.awayGoals+'</div><span>'+m.awayName+'</span></div>' +
+    '<div style="display:flex;align-items:center;gap:10px"><span class="match-date">'+m.date+'</span>' +
+    (isEditor ? '<button class="delete-btn" onclick="deleteMatch('+m.id+')">✕</button>' : '') +
+    '</div></div>'
+  ).join('');
+}
+async function deleteMatch(id) {
+  const m = matches.find(x => x.id === id);
+  if (m && m.fixtureId) { const fx = fixtures.find(f => f.id === m.fixtureId); if (fx) { fx.homeGoals = null; fx.awayGoals = null; } }
+  matches = matches.filter(x => x.id !== id);
+  await saveState(); renderMatches(); renderTable(); renderSchedule();
+  showToast('Match removed');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  TEAMS
+// ═══════════════════════════════════════════════════════════════════
+let editingTeamId = null, pendingEditLogo = undefined;
+
+function renderTeams() {
+  const grid = document.getElementById('teamsGrid');
+  const standings = computeStandings();
+  const statsMap = {};
+  standings.forEach(s => { statsMap[s.id] = s; });
+  const isEditor = currentUser && (currentUser.role === 'admin' || currentUser.role === 'editor');
+  grid.innerHTML = teams.map(t => {
+    const s = statsMap[t.id] || { mp:0, pts:0 };
+    const avatarContent = t.logo
+      ? '<img src="'+t.logo+'" style="width:100%;height:100%;object-fit:contain;border-radius:8px;" alt="">' + (isEditor ? '<div class="upload-overlay" onclick="triggerLogoUpload('+t.id+')">📷</div>' : '')
+      : '<span>'+getInitials(t.name)+'</span>' + (isEditor ? '<div class="upload-overlay" onclick="triggerLogoUpload('+t.id+')">📷</div>' : '');
+    return '<div class="team-card">' +
+      '<div class="team-avatar-wrap">' +
+        '<div class="team-avatar" id="avatar-'+t.id+'">' + avatarContent +
+          (isEditor ? '<input type="file" accept="image/*" onchange="handleDirectLogoUpload(event,'+t.id+')" style="display:none">' : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="team-info"><div class="team-card-name">'+t.name+'</div><div class="team-card-stats">'+s.mp+' matches · '+s.pts+' pts</div></div>' +
+      (isEditor ? '<div class="team-actions"><button class="icon-btn" onclick="openEditModal('+t.id+')" title="Edit">✏️</button><button class="icon-btn danger" onclick="deleteTeam('+t.id+')" title="Delete">🗑️</button></div>' : '') +
+      '</div>';
+  }).join('');
+}
+
+function triggerLogoUpload(teamId) {
+  const av = document.getElementById('avatar-' + teamId);
+  if (av) { const inp = av.querySelector('input[type="file"]'); if (inp) inp.click(); }
+}
+async function handleDirectLogoUpload(event, teamId) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async e => {
+    const team = teams.find(t => t.id === teamId);
+    if (!team) return;
+    team.logo = e.target.result;
+    await saveState(); renderTeams(); renderTable(); renderSchedule();
+    showToast('🛡️ Logo updated for ' + team.name + '!');
+  };
+  reader.readAsDataURL(file);
+}
+
+function showAddTeamForm() {
+  document.getElementById('addTeamCard').style.display = 'none';
+  document.getElementById('addTeamForm').classList.add('visible');
+  document.getElementById('newTeamName').focus();
+}
+function hideAddTeamForm() {
+  document.getElementById('addTeamCard').style.display = 'flex';
+  document.getElementById('addTeamForm').classList.remove('visible');
+  document.getElementById('newTeamName').value = '';
+}
+async function confirmAddTeam() {
+  const name = document.getElementById('newTeamName').value.trim();
+  if (!name) { showToast('Enter a team name'); return; }
+  if (teams.find(t => t.name.toLowerCase() === name.toLowerCase())) { showToast('Team already exists!'); return; }
+  teams.push({ id: nextTeamId++, name, logo: null });
+  fixtures = generateFixtures();
+  hideAddTeamForm(); await saveState(); renderTeams();
+  showToast('👕 ' + name + ' added! Fixtures updated.');
+}
+
+function openEditModal(id) {
+  editingTeamId = id; pendingEditLogo = undefined;
+  const t = teams.find(x => x.id === id);
+  document.getElementById('editTeamName').value = t.name;
+  const prev = document.getElementById('editLogoPreview');
+  prev.innerHTML = t.logo ? '<img src="'+t.logo+'" style="width:100%;height:100%;object-fit:contain;" alt="">' : '<span>🛡️</span>';
+  document.getElementById('editLogoFile').value = '';
+  document.getElementById('editModal').classList.add('visible');
+  setTimeout(() => document.getElementById('editTeamName').focus(), 100);
+}
+function closeEditModal() { document.getElementById('editModal').classList.remove('visible'); editingTeamId = null; pendingEditLogo = undefined; }
+function handleEditLogoUpload(event) {
+  const file = event.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => { pendingEditLogo = e.target.result; document.getElementById('editLogoPreview').innerHTML = '<img src="'+pendingEditLogo+'" style="width:100%;height:100%;object-fit:contain;" alt="">'; };
+  reader.readAsDataURL(file);
+}
+function removeEditLogo() { pendingEditLogo = null; document.getElementById('editLogoPreview').innerHTML = '<span>🛡️</span>'; }
+async function confirmEditTeam() {
+  const name = document.getElementById('editTeamName').value.trim();
+  if (!name) { showToast('Enter a team name'); return; }
+  const t = teams.find(x => x.id === editingTeamId), oldName = t.name;
+  t.name = name;
+  if (pendingEditLogo !== undefined) t.logo = pendingEditLogo;
+  matches.forEach(m => { if (m.homeId === editingTeamId) m.homeName = name; if (m.awayId === editingTeamId) m.awayName = name; });
+  closeEditModal(); await saveState(); renderTeams(); renderTable(); renderSchedule();
+  showToast('✅ ' + oldName + ' → ' + name);
+}
+async function deleteTeam(id) {
+  if (teams.length <= 2) { showToast('Need at least 2 teams!'); return; }
+  const t = teams.find(x => x.id === id);
+  matches = matches.filter(m => m.homeId !== id && m.awayId !== id);
+  teams = teams.filter(x => x.id !== id);
+  fixtures = generateFixtures();
+  await saveState(); renderTeams(); renderTable();
+  showToast('🗑️ ' + t.name + ' removed');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  TOAST & KEYBOARD
+// ═══════════════════════════════════════════════════════════════════
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg; toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    if (document.getElementById('addTeamForm').classList.contains('visible')) confirmAddTeam();
+    if (document.getElementById('editModal').classList.contains('visible')) confirmEditTeam();
+    if (document.getElementById('resultModal').classList.contains('visible')) confirmResult();
+    if (document.getElementById('loginForm').style.display !== 'none' && document.getElementById('authScreen').style.display !== 'none' && !document.getElementById('authScreen').classList.contains('hidden')) doLogin();
+  }
+  if (e.key === 'Escape') { closeEditModal(); hideAddTeamForm(); closeResultModal(); }
+});
+
+// ═══════════════════════════════════════════════════════════════════
+//  PWA SERVICE WORKER
+// ═══════════════════════════════════════════════════════════════════
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  INIT — check for existing session
+// ═══════════════════════════════════════════════════════════════════
+(async function init() {
+  const session = getSession();
+  if (session) {
+    // Validate session is still valid
+    if (session.username === CONFIG.ADMIN_USERNAME) {
+      currentUser = session;
+      await bootApp();
+      return;
+    }
+    // Check user still has access
+    const users = await cloudGet('users') || [];
+    const user = users.find(u => u.username === session.username);
+    if (user && user.role !== 'pending') {
+      currentUser = { username: session.username, role: user.role };
+      setSession(currentUser);
+      await bootApp();
+      return;
+    }
+    clearSession();
+  }
+  // Show login
+  setAuthLoading(false);
+})();
+</script>
+</body>
+</html>
