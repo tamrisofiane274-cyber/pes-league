@@ -13,273 +13,241 @@
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --blue: #1a4fd8; --blue-dark: #1239a8; --blue-mid: #2563eb;
-    --blue-light: #dbeafe; --blue-pale: #eff6ff;
-    --white: #ffffff; --gray: #f1f5f9; --gray-mid: #e2e8f0;
-    --gray-text: #64748b; --text: #0f172a;
-    --gold: #f59e0b; --green: #16a34a; --red: #dc2626;
+    --blue:#1a4fd8;--blue-dark:#1239a8;--blue-mid:#2563eb;
+    --blue-light:#dbeafe;--blue-pale:#eff6ff;
+    --white:#ffffff;--gray:#f1f5f9;--gray-mid:#e2e8f0;
+    --gray-text:#64748b;--text:#0f172a;
+    --gold:#f59e0b;--green:#16a34a;--red:#dc2626;
   }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: 'Barlow', sans-serif; background: #f0f4ff; min-height: 100vh; color: var(--text); }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Barlow',sans-serif;background:#f0f4ff;min-height:100vh;color:var(--text);}
 
-  /* ── AUTH SCREEN ─────────────────────────────────────────────── */
-  #authScreen {
-    position: fixed; inset: 0; background: linear-gradient(135deg, #0c1f6b 0%, #1239a8 50%, #1a4fd8 100%);
-    display: flex; align-items: center; justify-content: center; z-index: 1000;
-    transition: opacity 0.4s ease;
-  }
-  #authScreen.hidden { opacity: 0; pointer-events: none; }
-  .auth-card {
-    background: white; border-radius: 24px; padding: 2.5rem 2rem; width: 360px;
-    box-shadow: 0 30px 80px rgba(0,0,0,0.4); animation: authIn 0.5s cubic-bezier(0.34,1.56,0.64,1);
-  }
-  @keyframes authIn { from { opacity:0; transform:scale(0.85) translateY(20px); } to { opacity:1; transform:scale(1) translateY(0); } }
-  .auth-logo { display: flex; flex-direction: column; align-items: center; margin-bottom: 2rem; }
-  .auth-logo-badge { width: 64px; height: 64px; background: linear-gradient(135deg,#1239a8,#2563eb); border-radius: 16px; display:flex; align-items:center; justify-content:center; margin-bottom:10px; box-shadow: 0 8px 24px rgba(26,79,216,0.4); }
-  .auth-logo-badge svg { width: 38px; height: 38px; }
-  .auth-title { font-family: 'Bebas Neue', sans-serif; font-size: 2.2rem; letter-spacing: 4px; color: var(--blue-dark); line-height:1; }
-  .auth-sub { font-size: 0.72rem; color: var(--gray-text); letter-spacing: 2px; text-transform: uppercase; margin-top: 2px; }
-  .auth-form-title { font-family: 'Barlow Condensed', sans-serif; font-size: 0.75rem; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--gray-text); margin-bottom: 1.2rem; text-align: center; }
-  .auth-input-group { margin-bottom: 1rem; }
-  .auth-input-group label { display: block; font-family: 'Barlow Condensed', sans-serif; font-size: 0.72rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gray-text); margin-bottom: 5px; }
-  .auth-input { width:100%; padding:11px 14px; border:2px solid var(--gray-mid); border-radius:10px; font-family:'Barlow',sans-serif; font-size:0.95rem; font-weight:600; color:var(--text); transition:border-color 0.2s; }
-  .auth-input:focus { outline:none; border-color:var(--blue); box-shadow:0 0 0 3px rgba(26,79,216,0.1); }
-  .auth-btn { width:100%; padding:13px; background:linear-gradient(135deg,#1239a8,#2563eb); color:white; border:none; border-radius:12px; font-family:'Barlow Condensed',sans-serif; font-size:1rem; font-weight:700; letter-spacing:2px; text-transform:uppercase; cursor:pointer; transition:all 0.2s; box-shadow:0 4px 14px rgba(26,79,216,0.3); margin-top:0.5rem; }
-  .auth-btn:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(26,79,216,0.4); }
-  .auth-switch { text-align:center; margin-top:1rem; font-size:0.82rem; color:var(--gray-text); }
-  .auth-switch a { color:var(--blue); font-weight:700; cursor:pointer; text-decoration:none; }
-  .auth-switch a:hover { text-decoration:underline; }
-  .auth-error { background:#fef2f2; border:1px solid #fca5a5; color:var(--red); border-radius:8px; padding:10px 14px; font-size:0.82rem; font-weight:600; margin-bottom:1rem; display:none; }
-  .auth-error.show { display:block; }
-  .auth-loading { display:flex; align-items:center; justify-content:center; gap:8px; color:var(--gray-text); font-size:0.85rem; padding:1rem 0; }
-  .spinner { width:18px; height:18px; border:2.5px solid var(--gray-mid); border-top-color:var(--blue); border-radius:50%; animation:spin 0.7s linear infinite; }
-  @keyframes spin { to { transform:rotate(360deg); } }
-  .access-request-banner { background: #fffbeb; border:1px solid #fde68a; border-radius:10px; padding:12px 14px; margin-top:1rem; font-size:0.82rem; color:#92400e; display:none; }
-  .access-request-banner.show { display:block; }
+  /* AUTH */
+  #authScreen{position:fixed;inset:0;background:linear-gradient(135deg,#0c1f6b 0%,#1239a8 50%,#1a4fd8 100%);display:flex;align-items:center;justify-content:center;z-index:1000;transition:opacity 0.4s ease;}
+  #authScreen.hidden{opacity:0;pointer-events:none;}
+  .auth-card{background:white;border-radius:24px;padding:2.5rem 2rem;width:340px;box-shadow:0 30px 80px rgba(0,0,0,0.4);animation:authIn 0.5s cubic-bezier(0.34,1.56,0.64,1);}
+  @keyframes authIn{from{opacity:0;transform:scale(0.85) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+  .auth-logo{display:flex;flex-direction:column;align-items:center;margin-bottom:1.8rem;}
+  .auth-logo-badge{width:64px;height:64px;background:linear-gradient(135deg,#1239a8,#2563eb);border-radius:16px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;box-shadow:0 8px 24px rgba(26,79,216,0.4);}
+  .auth-logo-badge svg{width:38px;height:38px;}
+  .auth-title{font-family:'Bebas Neue',sans-serif;font-size:2.2rem;letter-spacing:4px;color:var(--blue-dark);line-height:1;}
+  .auth-sub{font-size:0.72rem;color:var(--gray-text);letter-spacing:2px;text-transform:uppercase;margin-top:2px;}
+  .auth-form-title{font-family:'Barlow Condensed',sans-serif;font-size:0.75rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--gray-text);margin-bottom:1.2rem;text-align:center;}
+  .auth-input-group{margin-bottom:1rem;}
+  .auth-input-group label{display:block;font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gray-text);margin-bottom:5px;}
+  .auth-input{width:100%;padding:11px 14px;border:2px solid var(--gray-mid);border-radius:10px;font-family:'Barlow',sans-serif;font-size:0.95rem;font-weight:600;color:var(--text);transition:border-color 0.2s;}
+  .auth-input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,79,216,0.1);}
+  .auth-btn{width:100%;padding:13px;background:linear-gradient(135deg,#1239a8,#2563eb);color:white;border:none;border-radius:12px;font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all 0.2s;box-shadow:0 4px 14px rgba(26,79,216,0.3);margin-top:0.5rem;}
+  .auth-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(26,79,216,0.4);}
+  .auth-btn:disabled{opacity:0.6;cursor:not-allowed;transform:none;}
+  .auth-switch{text-align:center;margin-top:1rem;font-size:0.82rem;color:var(--gray-text);}
+  .auth-switch a{color:var(--blue);font-weight:700;cursor:pointer;}
+  .auth-error{background:#fef2f2;border:1px solid #fca5a5;color:var(--red);border-radius:8px;padding:10px 14px;font-size:0.82rem;font-weight:600;margin-bottom:1rem;display:none;}
+  .auth-error.show{display:block;}
+  .auth-success{background:#f0fdf4;border:1px solid #86efac;color:#166534;border-radius:8px;padding:10px 14px;font-size:0.82rem;font-weight:600;margin-bottom:1rem;display:none;}
+  .auth-success.show{display:block;}
+  .auth-loading-row{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 0;color:var(--gray-text);font-size:0.82rem;}
+  .spinner{width:16px;height:16px;border:2.5px solid var(--gray-mid);border-top-color:var(--blue);border-radius:50%;animation:spin 0.7s linear infinite;flex-shrink:0;}
+  @keyframes spin{to{transform:rotate(360deg)}}
 
-  /* ── ADMIN PANEL (access requests) ─────────────────────────── */
-  .admin-badge { position:relative; }
-  .admin-badge .notif-dot { position:absolute; top:-3px; right:-3px; width:8px; height:8px; background:var(--red); border-radius:50%; display:none; }
-  .admin-badge .notif-dot.show { display:block; }
-  #adminModal .request-item { display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px solid var(--gray); }
-  #adminModal .request-item:last-child { border-bottom:none; }
-  #adminModal .request-name { font-weight:700; font-size:0.92rem; }
-  #adminModal .request-email { font-size:0.75rem; color:var(--gray-text); }
-  #adminModal .request-actions { display:flex; gap:6px; }
+  /* READONLY NOTICE */
+  #readonlyNotice{background:linear-gradient(135deg,#fef3c7,#fde68a);border-bottom:2px solid #f59e0b;padding:10px 1.5rem;display:flex;align-items:center;gap:10px;font-size:0.82rem;font-weight:600;color:#92400e;}
 
-  /* ── SYNC STATUS ─────────────────────────────────────────────── */
-  .sync-indicator { display:flex; align-items:center; gap:6px; font-size:0.72rem; color:rgba(255,255,255,0.7); font-family:'Barlow Condensed',sans-serif; letter-spacing:1px; }
-  .sync-dot { width:7px; height:7px; border-radius:50%; background:#4ade80; }
-  .sync-dot.syncing { background:#fbbf24; animation:pulse 1s infinite; }
-  .sync-dot.error { background:#f87171; }
-  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  /* HEADER */
+  header{background:linear-gradient(135deg,#1239a8 0%,#1a4fd8 50%,#2563eb 100%);padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:70px;box-shadow:0 4px 20px rgba(26,79,216,0.4);position:sticky;top:0;z-index:100;gap:12px;}
+  .logo{display:flex;align-items:center;gap:12px;flex-shrink:0;}
+  .logo-badge{width:44px;height:44px;background:var(--white);border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,0.2);}
+  .logo-badge svg{width:28px;height:28px;}
+  .logo-text{font-family:'Bebas Neue',sans-serif;font-size:2rem;color:white;letter-spacing:3px;line-height:1;}
+  .logo-sub{font-family:'Barlow Condensed',sans-serif;font-size:0.65rem;color:rgba(255,255,255,0.7);letter-spacing:2px;text-transform:uppercase;line-height:1;}
+  .header-nav{display:flex;gap:4px;flex:1;justify-content:center;flex-wrap:wrap;}
+  .nav-btn{padding:8px 14px;border-radius:8px;border:none;font-family:'Barlow Condensed',sans-serif;font-size:0.82rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all 0.2s;color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.1);white-space:nowrap;position:relative;}
+  .nav-btn:hover{background:rgba(255,255,255,0.2);color:white;}
+  .nav-btn.active{background:white;color:var(--blue);}
+  .notif-dot{position:absolute;top:4px;right:4px;width:7px;height:7px;background:#ef4444;border-radius:50%;display:none;}
+  .notif-dot.show{display:block;}
+  .header-right{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+  .sync-indicator{display:flex;align-items:center;gap:5px;font-size:0.7rem;color:rgba(255,255,255,0.7);font-family:'Barlow Condensed',sans-serif;letter-spacing:1px;}
+  .sync-dot{width:7px;height:7px;border-radius:50%;background:#4ade80;flex-shrink:0;}
+  .sync-dot.syncing{background:#fbbf24;animation:pulse 1s infinite;}
+  .sync-dot.error{background:#f87171;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+  .user-chip{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,0.12);border-radius:10px;padding:6px 10px;cursor:default;}
+  .user-avatar{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,0.3);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:0.8rem;color:white;flex-shrink:0;}
+  .user-name-label{font-family:'Barlow Condensed',sans-serif;font-size:0.78rem;font-weight:700;letter-spacing:1px;color:white;max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .logout-btn{background:rgba(255,255,255,0.1);border:none;color:rgba(255,255,255,0.8);cursor:pointer;padding:7px 10px;border-radius:8px;font-size:0.78rem;font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:1px;transition:all 0.2s;}
+  .logout-btn:hover{background:rgba(255,255,255,0.25);color:white;}
 
-  /* ── READONLY OVERLAY ────────────────────────────────────────── */
-  .readonly-notice { background:linear-gradient(135deg,#fef3c7,#fde68a); border-bottom:2px solid #f59e0b; padding:10px 1.5rem; display:flex; align-items:center; gap:10px; font-size:0.82rem; font-weight:600; color:#92400e; }
+  /* MAIN */
+  main{max-width:1000px;margin:0 auto;padding:2rem 1.5rem 4rem;}
+  .section{display:none;}
+  .section.visible{display:block;}
+  .section-title{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:2px;color:var(--blue);margin-bottom:1.5rem;display:flex;align-items:center;gap:10px;}
+  .section-title::after{content:'';flex:1;height:2px;background:linear-gradient(to right,var(--blue-light),transparent);}
 
-  /* ── HEADER ──────────────────────────────────────────────────── */
-  header {
-    background: linear-gradient(135deg, #1239a8 0%, #1a4fd8 50%, #2563eb 100%);
-    padding: 0 1.5rem; display: flex; align-items: center; justify-content: space-between;
-    height: 70px; box-shadow: 0 4px 20px rgba(26,79,216,0.4);
-    position: sticky; top: 0; z-index: 100; gap: 12px;
-  }
-  .logo { display: flex; align-items: center; gap: 12px; flex-shrink:0; }
-  .logo-badge { width: 44px; height: 44px; background: var(--white); border-radius: 10px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
-  .logo-badge svg { width: 28px; height: 28px; }
-  .logo-text { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; color: white; letter-spacing: 3px; line-height: 1; }
-  .logo-sub { font-family: 'Barlow Condensed', sans-serif; font-size: 0.65rem; color: rgba(255,255,255,0.7); letter-spacing: 2px; text-transform: uppercase; line-height: 1; }
-  .header-nav { display: flex; gap: 4px; flex: 1; justify-content: center; flex-wrap: wrap; }
-  .nav-btn { padding: 8px 14px; border-radius: 8px; border: none; font-family: 'Barlow Condensed', sans-serif; font-size: 0.82rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; transition: all 0.2s; color: rgba(255,255,255,0.8); background: rgba(255,255,255,0.1); white-space:nowrap; }
-  .nav-btn:hover { background: rgba(255,255,255,0.2); color: white; }
-  .nav-btn.active { background: white; color: var(--blue); }
-  .header-right { display:flex; align-items:center; gap:10px; flex-shrink:0; }
-  .user-chip { display:flex; align-items:center; gap:8px; background:rgba(255,255,255,0.12); border-radius:10px; padding:6px 12px; cursor:pointer; transition:background 0.2s; }
-  .user-chip:hover { background:rgba(255,255,255,0.2); }
-  .user-avatar { width:28px; height:28px; border-radius:50%; background:rgba(255,255,255,0.3); display:flex; align-items:center; justify-content:center; font-family:'Bebas Neue',sans-serif; font-size:0.85rem; color:white; flex-shrink:0; }
-  .user-name { font-family:'Barlow Condensed',sans-serif; font-size:0.8rem; font-weight:700; letter-spacing:1px; color:white; max-width:80px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .logout-btn { background:rgba(255,255,255,0.1); border:none; color:rgba(255,255,255,0.7); cursor:pointer; padding:6px 10px; border-radius:8px; font-size:0.8rem; transition:all 0.2s; }
-  .logout-btn:hover { background:rgba(255,255,255,0.2); color:white; }
+  .table-card{background:white;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(26,79,216,0.1);border:1px solid var(--gray-mid);}
+  table{width:100%;border-collapse:collapse;}
+  thead tr{background:linear-gradient(135deg,#1239a8,#2563eb);}
+  thead th{padding:14px 16px;text-align:center;font-family:'Barlow Condensed',sans-serif;font-size:0.75rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.9);}
+  thead th:first-child{text-align:left;padding-left:20px;}
+  tbody tr{border-bottom:1px solid var(--gray);transition:background 0.15s;}
+  tbody tr:last-child{border-bottom:none;}
+  tbody tr:hover{background:var(--blue-pale);}
+  tbody td{padding:14px 16px;text-align:center;font-size:0.92rem;font-weight:600;color:var(--text);}
+  tbody td:first-child{text-align:left;padding-left:20px;}
+  .rank{display:inline-flex;width:26px;height:26px;border-radius:50%;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:0.85rem;font-weight:800;margin-right:10px;}
+  .rank-1{background:var(--gold);color:white;}.rank-2{background:#94a3b8;color:white;}.rank-3{background:#cd7c2e;color:white;}
+  .team-name-cell{font-weight:700;font-size:0.95rem;display:flex;align-items:center;gap:8px;}
+  .team-initials-sm{width:24px;height:24px;border-radius:4px;background:linear-gradient(135deg,var(--blue-light),#c7d9fd);display:inline-flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:0.62rem;color:var(--blue);font-weight:800;flex-shrink:0;}
+  .pts-cell{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;color:var(--blue);letter-spacing:1px;}
+  .gd-pos{color:var(--green);}.gd-neg{color:var(--red);}.gd-zero{color:var(--gray-text);}
+  .w-cell{color:var(--green);}.l-cell{color:var(--red);}.d-cell{color:var(--gray-text);}
 
-  /* ── MAIN CONTENT (same as original) ─────────────────────────── */
-  main { max-width: 1000px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
-  .section { display: none; }
-  .section.visible { display: block; }
-  .section-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; letter-spacing: 2px; color: var(--blue); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px; }
-  .section-title::after { content: ''; flex: 1; height: 2px; background: linear-gradient(to right, var(--blue-light), transparent); }
+  .match-card{background:white;border-radius:16px;padding:2rem;box-shadow:0 4px 24px rgba(26,79,216,0.1);border:1px solid var(--gray-mid);margin-bottom:1.5rem;}
+  .match-row{display:grid;grid-template-columns:1fr auto 1fr;gap:1.5rem;align-items:center;margin-bottom:1.5rem;}
+  .team-select-group{display:flex;flex-direction:column;gap:6px;}
+  .team-select-group label{font-family:'Barlow Condensed',sans-serif;font-size:0.75rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gray-text);}
+  select,input[type="text"],input[type="number"]{width:100%;padding:10px 14px;border:2px solid var(--gray-mid);border-radius:10px;font-family:'Barlow',sans-serif;font-size:0.95rem;font-weight:600;color:var(--text);background:white;transition:border-color 0.2s;appearance:none;cursor:pointer;}
+  select:focus,input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,79,216,0.1);}
+  .vs-badge{background:linear-gradient(135deg,#1239a8,#2563eb);color:white;font-family:'Bebas Neue',sans-serif;font-size:1.3rem;letter-spacing:2px;width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(26,79,216,0.3);flex-shrink:0;}
+  .score-row{display:grid;grid-template-columns:1fr auto 1fr;gap:1.5rem;align-items:center;margin-bottom:1.5rem;}
+  .score-input-group{display:flex;flex-direction:column;gap:6px;}
+  .score-input-group label{font-family:'Barlow Condensed',sans-serif;font-size:0.75rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gray-text);text-align:center;}
+  input[type="number"]{text-align:center;font-size:1.6rem;font-family:'Bebas Neue',sans-serif;padding:8px;letter-spacing:1px;}
+  .score-dash{font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--gray-mid);text-align:center;}
+  .btn-primary{width:100%;padding:13px;background:linear-gradient(135deg,#1239a8,#2563eb);color:white;border:none;border-radius:12px;font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all 0.2s;box-shadow:0 4px 14px rgba(26,79,216,0.3);}
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(26,79,216,0.4);}
 
-  .table-card { background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 24px rgba(26,79,216,0.1); border: 1px solid var(--gray-mid); }
-  table { width: 100%; border-collapse: collapse; }
-  thead tr { background: linear-gradient(135deg, #1239a8, #2563eb); }
-  thead th { padding: 14px 16px; text-align: center; font-family: 'Barlow Condensed', sans-serif; font-size: 0.75rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(255,255,255,0.9); }
-  thead th:first-child { text-align: left; padding-left: 20px; }
-  tbody tr { border-bottom: 1px solid var(--gray); transition: background 0.15s; }
-  tbody tr:last-child { border-bottom: none; }
-  tbody tr:hover { background: var(--blue-pale); }
-  tbody td { padding: 14px 16px; text-align: center; font-size: 0.92rem; font-weight: 600; color: var(--text); }
-  tbody td:first-child { text-align: left; padding-left: 20px; }
-  .rank { display: inline-flex; width: 26px; height: 26px; border-radius: 50%; align-items: center; justify-content: center; font-family: 'Barlow Condensed', sans-serif; font-size: 0.85rem; font-weight: 800; margin-right: 10px; }
-  .rank-1 { background: var(--gold); color: white; }
-  .rank-2 { background: #94a3b8; color: white; }
-  .rank-3 { background: #cd7c2e; color: white; }
-  .team-name-cell { font-weight: 700; font-size: 0.95rem; display: flex; align-items: center; gap: 8px; }
-  .team-initials-sm { width: 24px; height: 24px; border-radius: 4px; background: linear-gradient(135deg, var(--blue-light), #c7d9fd); display: inline-flex; align-items: center; justify-content: center; font-family: 'Bebas Neue', sans-serif; font-size: 0.62rem; color: var(--blue); font-weight: 800; flex-shrink: 0; }
-  .pts-cell { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; color: var(--blue); letter-spacing: 1px; }
-  .gd-pos { color: var(--green); } .gd-neg { color: var(--red); } .gd-zero { color: var(--gray-text); }
-  .w-cell { color: var(--green); } .l-cell { color: var(--red); } .d-cell { color: var(--gray-text); }
+  .match-list{display:flex;flex-direction:column;gap:10px;}
+  .match-item{background:white;border-radius:12px;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;border:1px solid var(--gray-mid);animation:slideIn 0.3s ease;}
+  @keyframes slideIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+  .match-item:hover{box-shadow:0 4px 16px rgba(26,79,216,0.12);}
+  .match-teams{display:flex;align-items:center;gap:12px;font-weight:700;font-size:0.95rem;}
+  .match-score{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;color:var(--blue);letter-spacing:2px;background:var(--blue-pale);padding:2px 14px;border-radius:8px;}
+  .match-date{font-size:0.78rem;color:var(--gray-text);font-weight:500;}
+  .delete-btn{background:none;border:none;color:#cbd5e1;cursor:pointer;font-size:1rem;padding:4px 8px;border-radius:6px;transition:all 0.15s;}
+  .delete-btn:hover{color:var(--red);background:#fef2f2;}
 
-  .match-card { background: white; border-radius: 16px; padding: 2rem; box-shadow: 0 4px 24px rgba(26,79,216,0.1); border: 1px solid var(--gray-mid); margin-bottom: 1.5rem; }
-  .match-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 1.5rem; align-items: center; margin-bottom: 1.5rem; }
-  .team-select-group { display: flex; flex-direction: column; gap: 6px; }
-  .team-select-group label { font-family: 'Barlow Condensed', sans-serif; font-size: 0.75rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gray-text); }
-  select, input[type="text"], input[type="number"] { width: 100%; padding: 10px 14px; border: 2px solid var(--gray-mid); border-radius: 10px; font-family: 'Barlow', sans-serif; font-size: 0.95rem; font-weight: 600; color: var(--text); background: white; transition: border-color 0.2s, box-shadow 0.2s; appearance: none; cursor: pointer; }
-  select:focus, input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(26,79,216,0.1); }
-  .vs-badge { background: linear-gradient(135deg, #1239a8, #2563eb); color: white; font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem; letter-spacing: 2px; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(26,79,216,0.3); flex-shrink: 0; }
-  .score-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 1.5rem; align-items: center; margin-bottom: 1.5rem; }
-  .score-input-group { display: flex; flex-direction: column; gap: 6px; }
-  .score-input-group label { font-family: 'Barlow Condensed', sans-serif; font-size: 0.75rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gray-text); text-align: center; }
-  input[type="number"] { text-align: center; font-size: 1.6rem; font-family: 'Bebas Neue', sans-serif; padding: 8px; letter-spacing: 1px; }
-  .score-dash { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; color: var(--gray-mid); text-align: center; }
-  .btn-primary { width: 100%; padding: 13px; background: linear-gradient(135deg, #1239a8, #2563eb); color: white; border: none; border-radius: 12px; font-family: 'Barlow Condensed', sans-serif; font-size: 1rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 14px rgba(26,79,216,0.3); }
-  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(26,79,216,0.4); }
-  .btn-primary:active { transform: translateY(0); }
+  .teams-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem;margin-bottom:1.5rem;}
+  .team-card{background:white;border-radius:14px;padding:1.2rem 1.4rem;border:2px solid var(--gray-mid);display:flex;align-items:center;gap:12px;transition:border-color 0.2s,box-shadow 0.2s;animation:slideIn 0.3s ease;}
+  .team-card:hover{border-color:var(--blue-light);box-shadow:0 4px 16px rgba(26,79,216,0.1);}
+  .team-avatar-wrap{position:relative;flex-shrink:0;}
+  .team-avatar{width:48px;height:48px;background:linear-gradient(135deg,var(--blue-light),#c7d9fd);border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:1rem;color:var(--blue);font-weight:800;overflow:hidden;cursor:pointer;position:relative;}
+  .team-avatar img{width:100%;height:100%;object-fit:contain;}
+  .team-avatar .upload-overlay{position:absolute;inset:0;background:rgba(26,79,216,0.75);color:white;display:none;align-items:center;justify-content:center;font-size:1.2rem;border-radius:10px;cursor:pointer;}
+  .team-avatar:hover .upload-overlay{display:flex;}
+  .team-info{flex:1;min-width:0;}
+  .team-card-name{font-weight:700;font-size:0.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .team-card-stats{font-size:0.75rem;color:var(--gray-text);font-weight:500;margin-top:2px;}
+  .team-actions{display:flex;gap:6px;}
+  .icon-btn{background:none;border:none;width:30px;height:30px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.15s;color:var(--gray-text);font-size:0.9rem;}
+  .icon-btn:hover{background:var(--blue-pale);color:var(--blue);}
+  .icon-btn.danger:hover{background:#fef2f2;color:var(--red);}
+  .add-team-card{background:var(--blue-pale);border:2px dashed var(--blue-light);border-radius:14px;padding:1.2rem 1.4rem;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all 0.2s;}
+  .add-team-card:hover{border-color:var(--blue);background:var(--blue-light);}
+  .add-team-form{background:white;border-radius:14px;padding:1.4rem;border:2px solid var(--blue);display:none;gap:10px;align-items:center;box-shadow:0 4px 16px rgba(26,79,216,0.15);}
+  .add-team-form.visible{display:flex;}
+  .add-team-form input{flex:1;}
+  .btn-sm{padding:10px 18px;border-radius:10px;border:none;font-family:'Barlow Condensed',sans-serif;font-size:0.82rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all 0.15s;white-space:nowrap;}
+  .btn-sm.primary{background:var(--blue);color:white;}
+  .btn-sm.primary:hover{background:var(--blue-dark);}
+  .btn-sm.cancel{background:var(--gray);color:var(--gray-text);}
+  .btn-sm.cancel:hover{background:var(--gray-mid);}
+  .btn-danger{padding:10px 18px;border-radius:10px;font-family:'Barlow Condensed',sans-serif;font-size:0.82rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;background:#fef2f2;color:var(--red);border:1.5px solid #fca5a5;transition:all 0.15s;}
+  .btn-danger:hover{background:#fee2e2;}
 
-  .match-list { display: flex; flex-direction: column; gap: 10px; }
-  .match-item { background: white; border-radius: 12px; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--gray-mid); transition: box-shadow 0.2s; animation: slideIn 0.3s ease; }
-  @keyframes slideIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
-  .match-item:hover { box-shadow: 0 4px 16px rgba(26,79,216,0.12); }
-  .match-teams { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 0.95rem; }
-  .match-score { font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; color: var(--blue); letter-spacing: 2px; background: var(--blue-pale); padding: 2px 14px; border-radius: 8px; }
-  .match-date { font-size: 0.78rem; color: var(--gray-text); font-weight: 500; }
-  .delete-btn { background: none; border: none; color: #cbd5e1; cursor: pointer; font-size: 1rem; padding: 4px 8px; border-radius: 6px; transition: all 0.15s; }
-  .delete-btn:hover { color: var(--red); background: #fef2f2; }
+  .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(80px);background:linear-gradient(135deg,#1239a8,#2563eb);color:white;padding:12px 24px;border-radius:50px;font-family:'Barlow Condensed',sans-serif;font-size:0.9rem;font-weight:700;letter-spacing:1px;box-shadow:0 8px 24px rgba(26,79,216,0.4);z-index:999;transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);pointer-events:none;}
+  .toast.show{transform:translateX(-50%) translateY(0);}
 
-  .teams-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
-  .team-card { background: white; border-radius: 14px; padding: 1.2rem 1.4rem; border: 2px solid var(--gray-mid); display: flex; align-items: center; gap: 12px; transition: border-color 0.2s, box-shadow 0.2s; animation: slideIn 0.3s ease; }
-  .team-card:hover { border-color: var(--blue-light); box-shadow: 0 4px 16px rgba(26,79,216,0.1); }
-  .team-avatar-wrap { position: relative; flex-shrink: 0; }
-  .team-avatar { width: 48px; height: 48px; background: linear-gradient(135deg, var(--blue-light), #c7d9fd); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-family: 'Bebas Neue', sans-serif; font-size: 1rem; color: var(--blue); font-weight: 800; overflow: hidden; cursor: pointer; position: relative; }
-  .team-avatar img { width: 100%; height: 100%; object-fit: contain; }
-  .team-avatar .upload-overlay { position: absolute; inset: 0; background: rgba(26,79,216,0.75); color: white; display: none; align-items: center; justify-content: center; font-size: 1.2rem; border-radius: 10px; cursor: pointer; }
-  .team-avatar:hover .upload-overlay { display: flex; }
-  .team-info { flex: 1; min-width: 0; }
-  .team-card-name { font-weight: 700; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .team-card-stats { font-size: 0.75rem; color: var(--gray-text); font-weight: 500; margin-top: 2px; }
-  .team-actions { display: flex; gap: 6px; }
-  .icon-btn { background: none; border: none; width: 30px; height: 30px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s; color: var(--gray-text); font-size: 0.9rem; }
-  .icon-btn:hover { background: var(--blue-pale); color: var(--blue); }
-  .icon-btn.danger:hover { background: #fef2f2; color: var(--red); }
-  .add-team-card { background: var(--blue-pale); border: 2px dashed var(--blue-light); border-radius: 14px; padding: 1.2rem 1.4rem; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: all 0.2s; }
-  .add-team-card:hover { border-color: var(--blue); background: var(--blue-light); }
-  .add-team-form { background: white; border-radius: 14px; padding: 1.4rem; border: 2px solid var(--blue); display: none; gap: 10px; align-items: center; box-shadow: 0 4px 16px rgba(26,79,216,0.15); }
-  .add-team-form.visible { display: flex; }
-  .add-team-form input { flex: 1; }
-  .btn-sm { padding: 10px 18px; border-radius: 10px; border: none; font-family: 'Barlow Condensed', sans-serif; font-size: 0.82rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
-  .btn-sm.primary { background: var(--blue); color: white; }
-  .btn-sm.primary:hover { background: var(--blue-dark); }
-  .btn-sm.cancel { background: var(--gray); color: var(--gray-text); }
-  .btn-sm.cancel:hover { background: var(--gray-mid); }
-  .btn-danger { padding: 10px 18px; border-radius: 10px; font-family: 'Barlow Condensed', sans-serif; font-size: 0.82rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; background: #fef2f2; color: var(--red); border: 1.5px solid #fca5a5; transition: all 0.15s; }
-  .btn-danger:hover { background: #fee2e2; }
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(15,23,42,0.5);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+  .modal-overlay.visible{display:flex;}
+  .modal{background:white;border-radius:20px;padding:2rem;width:380px;box-shadow:0 20px 60px rgba(0,0,0,0.2);animation:modalIn 0.3s cubic-bezier(0.34,1.56,0.64,1);max-height:90vh;overflow-y:auto;}
+  @keyframes modalIn{from{opacity:0;transform:scale(0.85)}to{opacity:1;transform:scale(1)}}
+  .modal-title{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:2px;color:var(--blue);margin-bottom:1.2rem;}
+  .modal-input{margin-bottom:1.2rem;}
+  .modal-input label{display:block;font-family:'Barlow Condensed',sans-serif;font-size:0.75rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gray-text);margin-bottom:6px;}
+  .modal-actions{display:flex;gap:10px;margin-top:0.5rem;}
+  .modal-actions .btn-sm{flex:1;padding:12px;}
 
-  .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(80px); background: linear-gradient(135deg, #1239a8, #2563eb); color: white; padding: 12px 24px; border-radius: 50px; font-family: 'Barlow Condensed', sans-serif; font-size: 0.9rem; font-weight: 700; letter-spacing: 1px; box-shadow: 0 8px 24px rgba(26,79,216,0.4); z-index: 999; transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); pointer-events: none; }
-  .toast.show { transform: translateX(-50%) translateY(0); }
+  .empty-state{text-align:center;padding:3rem 2rem;color:var(--gray-text);}
+  .empty-state .icon{font-size:3rem;margin-bottom:1rem;opacity:0.4;}
+  .empty-state p{font-size:0.9rem;}
 
-  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.5); z-index: 200; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
-  .modal-overlay.visible { display: flex; }
-  .modal { background: white; border-radius: 20px; padding: 2rem; width: 380px; box-shadow: 0 20px 60px rgba(0,0,0,0.2); animation: modalIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); max-height: 90vh; overflow-y: auto; }
-  @keyframes modalIn { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
-  .modal-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; letter-spacing: 2px; color: var(--blue); margin-bottom: 1.2rem; }
-  .modal-input { margin-bottom: 1.2rem; }
-  .modal-input label { display: block; font-family: 'Barlow Condensed', sans-serif; font-size: 0.75rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gray-text); margin-bottom: 6px; }
-  .modal-actions { display: flex; gap: 10px; margin-top: 0.5rem; }
-  .modal-actions .btn-sm { flex: 1; padding: 12px; }
+  .stats-bar{display:flex;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap;}
+  .stat-chip{background:white;border-radius:12px;padding:12px 20px;border:1px solid var(--gray-mid);display:flex;align-items:center;gap:10px;box-shadow:0 2px 8px rgba(26,79,216,0.06);}
+  .stat-chip-val{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:var(--blue);line-height:1;}
+  .stat-chip-label{font-size:0.72rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gray-text);line-height:1.3;}
 
-  .empty-state { text-align: center; padding: 3rem 2rem; color: var(--gray-text); }
-  .empty-state .icon { font-size: 3rem; margin-bottom: 1rem; opacity: 0.4; }
-  .empty-state p { font-size: 0.9rem; }
+  .schedule-progress-bar{background:white;border-radius:12px;padding:14px 20px;margin-bottom:1rem;border:1px solid var(--gray-mid);display:flex;align-items:center;gap:16px;font-size:0.85rem;font-weight:600;color:var(--gray-text);}
+  .progress-track{flex:1;height:8px;background:var(--gray);border-radius:99px;overflow:hidden;}
+  .progress-fill{height:100%;background:linear-gradient(to right,#1239a8,#2563eb);border-radius:99px;transition:width 0.4s ease;}
+  .schedule-actions{display:flex;gap:10px;margin-bottom:1.5rem;flex-wrap:wrap;}
+  .round-block{margin-bottom:1.2rem;}
+  .round-header{font-family:'Barlow Condensed',sans-serif;font-size:0.8rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--gray-text);margin-bottom:8px;display:flex;align-items:center;gap:10px;}
+  .round-header::before{content:'';width:3px;height:14px;background:var(--blue);border-radius:2px;}
+  .phase-block{margin-bottom:2rem;}
+  .phase-heading{font-family:'Bebas Neue',sans-serif;font-size:1.15rem;letter-spacing:2px;margin-bottom:1rem;display:flex;align-items:center;gap:10px;}
 
-  .stats-bar { display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
-  .stat-chip { background: white; border-radius: 12px; padding: 12px 20px; border: 1px solid var(--gray-mid); display: flex; align-items: center; gap: 10px; box-shadow: 0 2px 8px rgba(26,79,216,0.06); }
-  .stat-chip-val { font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; color: var(--blue); line-height: 1; }
-  .stat-chip-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--gray-text); line-height: 1.3; }
+  .fixture-item{background:white;border-radius:12px;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;border:1.5px solid var(--gray-mid);margin-bottom:8px;transition:all 0.2s;cursor:pointer;}
+  .fixture-item:hover:not(.played){border-color:var(--blue-light);box-shadow:0 4px 14px rgba(26,79,216,0.1);transform:translateY(-1px);}
+  .fixture-item.played{background:var(--blue-pale);border-color:var(--blue-light);cursor:default;}
+  .fixture-item.played:hover{transform:none;box-shadow:none;}
+  .fixture-teams{display:flex;align-items:center;gap:10px;font-weight:700;font-size:0.92rem;flex:1;}
+  .fixture-home{text-align:right;flex:1;}.fixture-away{text-align:left;flex:1;}
+  .fixture-score-box{width:70px;text-align:center;flex-shrink:0;}
+  .fixture-score-pending{font-size:0.75rem;color:#94a3b8;font-weight:600;background:var(--gray);padding:4px 10px;border-radius:6px;display:inline-block;}
+  .fixture-score-result{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;color:var(--blue);letter-spacing:2px;background:white;border:1.5px solid var(--blue-light);padding:2px 10px;border-radius:8px;display:inline-block;}
+  .fixture-edit-btn{margin-left:10px;background:none;border:none;color:#cbd5e1;font-size:0.85rem;cursor:pointer;padding:4px 6px;border-radius:6px;transition:all 0.15s;}
+  .fixture-edit-btn:hover{color:var(--blue);background:var(--blue-pale);}
+  .fixture-logo{width:22px;height:22px;border-radius:4px;object-fit:contain;flex-shrink:0;}
+  .fixture-initials{width:22px;height:22px;border-radius:4px;background:linear-gradient(135deg,var(--blue-light),#c7d9fd);display:inline-flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:0.58rem;color:var(--blue);flex-shrink:0;}
 
-  .schedule-progress-bar { background: white; border-radius: 12px; padding: 14px 20px; margin-bottom: 1rem; border: 1px solid var(--gray-mid); display: flex; align-items: center; gap: 16px; font-size: 0.85rem; font-weight: 600; color: var(--gray-text); }
-  .progress-track { flex: 1; height: 8px; background: var(--gray); border-radius: 99px; overflow: hidden; }
-  .progress-fill { height: 100%; background: linear-gradient(to right, #1239a8, #2563eb); border-radius: 99px; transition: width 0.4s ease; }
-  .schedule-actions { display: flex; gap: 10px; margin-bottom: 1.5rem; flex-wrap: wrap; }
-  .round-block { margin-bottom: 1.2rem; }
-  .round-header { font-family: 'Barlow Condensed', sans-serif; font-size: 0.8rem; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--gray-text); margin-bottom: 8px; display: flex; align-items: center; gap: 10px; }
-  .round-header::before { content: ''; width: 3px; height: 14px; background: var(--blue); border-radius: 2px; }
-  .phase-block { margin-bottom: 2rem; }
-  .phase-heading { font-family: 'Bebas Neue', sans-serif; font-size: 1.15rem; letter-spacing: 2px; margin-bottom: 1rem; display: flex; align-items: center; gap: 10px; }
+  .result-modal-teams{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:1.4rem;font-weight:700;font-size:1rem;text-align:center;}
+  .result-modal-scores{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:1.4rem;}
+  .result-modal-scores input{width:80px;text-align:center;font-size:1.8rem;font-family:'Bebas Neue',sans-serif;padding:8px 6px;}
+  .result-modal-dash{font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--gray-mid);}
+  .delete-result-btn{width:100%;padding:10px;background:none;border:1.5px solid #fca5a5;color:var(--red);border-radius:10px;font-family:'Barlow Condensed',sans-serif;font-size:0.85rem;font-weight:700;letter-spacing:1px;cursor:pointer;margin-top:8px;transition:all 0.15s;}
+  .delete-result-btn:hover{background:#fef2f2;}
 
-  .fixture-item { background: white; border-radius: 12px; padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; border: 1.5px solid var(--gray-mid); margin-bottom: 8px; transition: all 0.2s; cursor: pointer; }
-  .fixture-item:hover:not(.played) { border-color: var(--blue-light); box-shadow: 0 4px 14px rgba(26,79,216,0.1); transform: translateY(-1px); }
-  .fixture-item.played { background: var(--blue-pale); border-color: var(--blue-light); cursor: default; }
-  .fixture-item.played:hover { transform: none; box-shadow: none; }
-  .fixture-teams { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 0.92rem; flex: 1; }
-  .fixture-home { text-align: right; flex: 1; }
-  .fixture-away { text-align: left; flex: 1; }
-  .fixture-score-box { width: 70px; text-align: center; flex-shrink: 0; }
-  .fixture-score-pending { font-size: 0.75rem; color: #94a3b8; font-weight: 600; background: var(--gray); padding: 4px 10px; border-radius: 6px; display: inline-block; }
-  .fixture-score-result { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; color: var(--blue); letter-spacing: 2px; background: white; border: 1.5px solid var(--blue-light); padding: 2px 10px; border-radius: 8px; display: inline-block; }
-  .fixture-edit-btn { margin-left: 10px; background: none; border: none; color: #cbd5e1; font-size: 0.85rem; cursor: pointer; padding: 4px 6px; border-radius: 6px; transition: all 0.15s; }
-  .fixture-edit-btn:hover { color: var(--blue); background: var(--blue-pale); }
-  .fixture-logo { width: 22px; height: 22px; border-radius: 4px; object-fit: contain; flex-shrink: 0; }
-  .fixture-initials { width: 22px; height: 22px; border-radius: 4px; background: linear-gradient(135deg, var(--blue-light), #c7d9fd); display: inline-flex; align-items: center; justify-content: center; font-family: 'Bebas Neue', sans-serif; font-size: 0.58rem; color: var(--blue); flex-shrink: 0; }
+  .logo-upload-row{display:flex;align-items:center;gap:14px;margin-bottom:1.2rem;background:var(--blue-pale);border-radius:12px;padding:12px;}
+  .logo-preview{width:56px;height:56px;border-radius:10px;background:white;border:2px dashed var(--blue-light);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;}
+  .logo-preview img{width:100%;height:100%;object-fit:contain;}
+  .logo-preview span{font-size:1.6rem;opacity:0.5;}
+  .logo-upload-btns{display:flex;flex-direction:column;gap:6px;}
+  .btn-outline{padding:7px 12px;border:2px solid var(--blue-light);color:var(--blue);background:white;border-radius:8px;font-family:'Barlow Condensed',sans-serif;font-size:0.78rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all 0.15s;}
+  .btn-outline:hover{background:var(--blue-pale);border-color:var(--blue);}
+  .btn-outline.danger{color:var(--red);border-color:#fca5a5;}
+  .btn-outline.danger:hover{background:#fef2f2;}
 
-  .result-modal-teams { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 1.4rem; font-weight: 700; font-size: 1rem; text-align: center; }
-  .result-modal-scores { display: flex; align-items: center; gap: 12px; justify-content: center; margin-bottom: 1.4rem; }
-  .result-modal-scores input { width: 80px; text-align: center; font-size: 1.8rem; font-family: 'Bebas Neue', sans-serif; padding: 8px 6px; }
-  .result-modal-dash { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; color: var(--gray-mid); }
-  .delete-result-btn { width: 100%; padding: 10px; background: none; border: 1.5px solid #fca5a5; color: var(--red); border-radius: 10px; font-family: 'Barlow Condensed', sans-serif; font-size: 0.85rem; font-weight: 700; letter-spacing: 1px; cursor: pointer; margin-top: 8px; transition: all 0.15s; }
-  .delete-result-btn:hover { background: #fef2f2; }
+  /* Admin */
+  .user-list-item{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--gray);}
+  .user-list-item:last-child{border-bottom:none;}
+  .role-badge{font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 10px;border-radius:20px;}
+  .role-admin{background:#dbeafe;color:var(--blue-dark);}
+  .role-editor{background:#dcfce7;color:#15803d;}
+  .role-viewer{background:var(--gray);color:var(--gray-text);}
+  .role-pending{background:#fef3c7;color:#92400e;}
 
-  .logo-upload-row { display: flex; align-items: center; gap: 14px; margin-bottom: 1.2rem; background: var(--blue-pale); border-radius: 12px; padding: 12px; }
-  .logo-preview { width: 56px; height: 56px; border-radius: 10px; background: white; border: 2px dashed var(--blue-light); display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
-  .logo-preview img { width: 100%; height: 100%; object-fit: contain; }
-  .logo-preview span { font-size: 1.6rem; opacity: 0.5; }
-  .logo-upload-btns { display: flex; flex-direction: column; gap: 6px; }
-  .btn-outline { padding: 7px 12px; border: 2px solid var(--blue-light); color: var(--blue); background: white; border-radius: 8px; font-family: 'Barlow Condensed', sans-serif; font-size: 0.78rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; transition: all 0.15s; }
-  .btn-outline:hover { background: var(--blue-pale); border-color: var(--blue); }
-  .btn-outline.danger { color: var(--red); border-color: #fca5a5; }
-  .btn-outline.danger:hover { background: #fef2f2; }
+  /* read-only hides */
+  body.readonly .edit-only{display:none!important;}
 
-  /* Admin section */
-  .user-list-item { display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px solid var(--gray); }
-  .user-list-item:last-child { border-bottom:none; }
-  .user-role-badge { font-family:'Barlow Condensed',sans-serif; font-size:0.72rem; font-weight:700; letter-spacing:1px; text-transform:uppercase; padding:3px 10px; border-radius:20px; }
-  .role-admin { background:#dbeafe; color:var(--blue-dark); }
-  .role-editor { background:#dcfce7; color:#15803d; }
-  .role-viewer { background:var(--gray); color:var(--gray-text); }
-  .role-pending { background:#fef3c7; color:#92400e; }
-
-  /* Disable editing for viewers */
-  body.readonly .edit-only { display: none !important; }
-  body.readonly select, body.readonly input { pointer-events: none; opacity: 0.7; }
-  body.readonly .btn-primary, body.readonly .btn-sm.primary, body.readonly .btn-danger { display: none !important; }
-  body.readonly .fixture-item:not(.played) { cursor: default; pointer-events: none; }
-  body.readonly .fixture-edit-btn { display: none; }
-
-  @media (max-width: 640px) {
-    .header-nav { gap: 2px; }
-    .nav-btn { padding: 7px 10px; font-size: 0.75rem; }
-    .logo-text { font-size: 1.5rem; }
-    .user-name { display: none; }
-    .sync-indicator span { display: none; }
+  @media(max-width:640px){
+    .header-nav{gap:2px;}
+    .nav-btn{padding:7px 8px;font-size:0.72rem;}
+    .logo-text{font-size:1.5rem;}
+    .user-name-label{display:none;}
+    .sync-indicator span{display:none;}
   }
 </style>
 </head>
 <body>
 
-<!-- ── AUTH SCREEN ─────────────────────────────────────────────────── -->
+<!-- AUTH SCREEN -->
 <div id="authScreen">
   <div class="auth-card">
     <div class="auth-logo">
       <div class="auth-logo-badge">
         <svg viewBox="0 0 38 38" fill="none">
-          <circle cx="19" cy="19" r="18" fill="white" opacity="0.15"/>
           <polygon points="19,4 23,14 34,14 25,21 28,31 19,24 10,31 13,21 4,14 15,14" fill="white"/>
         </svg>
       </div>
@@ -287,7 +255,7 @@
       <div class="auth-sub">Pro Evolution Season</div>
     </div>
 
-    <!-- LOGIN FORM -->
+    <!-- LOGIN -->
     <div id="loginForm">
       <div class="auth-form-title">Sign In</div>
       <div class="auth-error" id="loginError"></div>
@@ -299,14 +267,16 @@
         <label>Password</label>
         <input class="auth-input" type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password">
       </div>
-      <button class="auth-btn" onclick="doLogin()">Sign In</button>
+      <div class="auth-loading-row" id="loginLoading" style="display:none"><div class="spinner"></div> Signing in...</div>
+      <button class="auth-btn" id="loginBtn" onclick="doLogin()">Sign In</button>
       <div class="auth-switch">No account? <a onclick="showRegister()">Request Access</a></div>
     </div>
 
-    <!-- REGISTER FORM -->
+    <!-- REGISTER -->
     <div id="registerForm" style="display:none">
       <div class="auth-form-title">Request Access</div>
       <div class="auth-error" id="registerError"></div>
+      <div class="auth-success" id="registerSuccess">✅ Request sent! The admin will approve you soon.</div>
       <div class="auth-input-group">
         <label>Your Name</label>
         <input class="auth-input" type="text" id="regName" placeholder="e.g. Soufiane">
@@ -319,25 +289,19 @@
         <label>Password</label>
         <input class="auth-input" type="password" id="regPass" placeholder="choose a password">
       </div>
-      <button class="auth-btn" onclick="doRegister()">Send Request</button>
+      <div class="auth-loading-row" id="registerLoading" style="display:none"><div class="spinner"></div> Sending request...</div>
+      <button class="auth-btn" id="registerBtn" onclick="doRegister()">Send Request</button>
       <div class="auth-switch">Already have access? <a onclick="showLogin()">Sign In</a></div>
-      <div class="access-request-banner" id="requestSentBanner">
-        ✅ Request sent! The admin will review and approve your access.
-      </div>
-    </div>
-
-    <div class="auth-loading" id="authLoading" style="display:none">
-      <div class="spinner"></div> <span>Connecting...</span>
     </div>
   </div>
 </div>
 
-<!-- ── READONLY NOTICE ─────────────────────────────────────────────── -->
+<!-- READONLY NOTICE -->
 <div id="readonlyNotice" style="display:none" class="readonly-notice">
-  👁️ You are in <strong>view-only mode</strong>. Contact the admin to request edit access.
+  👁️ You are in <strong style="margin:0 4px;">view-only mode.</strong> Contact the admin to get edit access.
 </div>
 
-<!-- ── APP ────────────────────────────────────────────────────────── -->
+<!-- APP -->
 <div id="appShell" style="display:none">
 <header>
   <div class="logo">
@@ -357,25 +321,25 @@
     <button class="nav-btn" onclick="showSection('schedule')">📅 Schedule</button>
     <button class="nav-btn edit-only" onclick="showSection('matches')">⚽ Results</button>
     <button class="nav-btn" onclick="showSection('teams')">👕 Teams</button>
-    <button class="nav-btn admin-badge edit-only" id="adminNavBtn" onclick="showSection('admin')" style="display:none">
-      ⚙️ Admin<span class="notif-dot" id="adminNotifDot"></span>
+    <button class="nav-btn edit-only" id="adminNavBtn" onclick="showSection('admin')" style="display:none">
+      ⚙️ Admin<span class="notif-dot" id="adminDot"></span>
     </button>
   </nav>
   <div class="header-right">
     <div class="sync-indicator">
       <div class="sync-dot" id="syncDot"></div>
-      <span id="syncLabel">Synced</span>
+      <span id="syncLabel">Live</span>
     </div>
-    <div class="user-chip" onclick="showUserMenu()">
+    <div class="user-chip">
       <div class="user-avatar" id="headerAvatar">?</div>
-      <div class="user-name" id="headerName">—</div>
+      <div class="user-name-label" id="headerName">—</div>
     </div>
-    <button class="logout-btn" onclick="doLogout()" title="Logout">↩</button>
+    <button class="logout-btn" onclick="doLogout()">Sign Out</button>
   </div>
 </header>
 
 <main>
-  <!-- LEAGUE TABLE -->
+  <!-- TABLE -->
   <div id="section-table" class="section visible">
     <div class="section-title">League Standings</div>
     <div class="stats-bar" id="statsBar"></div>
@@ -440,18 +404,12 @@
   <!-- ADMIN -->
   <div id="section-admin" class="section">
     <div class="section-title">Admin Panel</div>
-
     <div style="background:white;border-radius:16px;padding:1.5rem;box-shadow:0 4px 24px rgba(26,79,216,0.1);border:1px solid var(--gray-mid);margin-bottom:1.5rem;">
-      <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.8rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--gray-text);margin-bottom:1rem;">
-        ⏳ Pending Access Requests
-      </div>
-      <div id="pendingList"><div class="empty-state" style="padding:1.5rem"><div class="icon">✅</div><p>No pending requests</p></div></div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.8rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--gray-text);margin-bottom:1rem;">⏳ Pending Access Requests</div>
+      <div id="pendingList"><div class="empty-state" style="padding:1rem"><div class="icon" style="font-size:2rem">✅</div><p>No pending requests</p></div></div>
     </div>
-
     <div style="background:white;border-radius:16px;padding:1.5rem;box-shadow:0 4px 24px rgba(26,79,216,0.1);border:1px solid var(--gray-mid);">
-      <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.8rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--gray-text);margin-bottom:1rem;">
-        👥 All Users
-      </div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.8rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--gray-text);margin-bottom:1rem;">👥 All Users</div>
       <div id="usersList"></div>
     </div>
   </div>
@@ -468,7 +426,7 @@
         <button class="btn-outline" onclick="document.getElementById('editLogoFile').click()">📷 Upload Logo</button>
         <input type="file" id="editLogoFile" accept="image/*" onchange="handleEditLogoUpload(event)" style="display:none">
         <button class="btn-outline danger" onclick="removeEditLogo()">✕ Remove Logo</button>
-        <div style="font-size:0.7rem;color:var(--gray-text);">PNG, JPG or SVG</div>
+        <div style="font-size:0.7rem;color:var(--gray-text)">PNG, JPG or SVG</div>
       </div>
     </div>
     <div class="modal-input">
@@ -502,740 +460,598 @@
 
 <div class="toast" id="toast"></div>
 
-<script>
-// ═══════════════════════════════════════════════════════════════════
-//  CONFIGURATION — EDIT THESE VALUES BEFORE DEPLOYING
-// ═══════════════════════════════════════════════════════════════════
-const CONFIG = {
-  // The one admin account that's always there. Change these!
-  ADMIN_USERNAME: 'admin',
-  ADMIN_PASSWORD: 'pesleague2025',  // ← CHANGE THIS
-  // Cloud storage key prefix (keep as-is or rename per league)
-  STORAGE_KEY: 'pesleague_v1',
+<!-- FIREBASE SDK -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, set, get, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+// ── FIREBASE CONFIG ──────────────────────────────────────────────
+const firebaseConfig = {
+  apiKey: "AIzaSyCoF-G3NmqbX_Vek25bDB2ap6bU5WBdozg",
+  authDomain: "pes-league-932b4.firebaseapp.com",
+  databaseURL: "https://pes-league-932b4-default-rtdb.firebaseio.com",
+  projectId: "pes-league-932b4",
+  storageBucket: "pes-league-932b4.firebasestorage.app",
+  messagingSenderId: "412377364317",
+  appId: "1:412377364317:web:4784d002aaceecc90bdab4"
+};
+const fbApp = initializeApp(firebaseConfig);
+const db = getDatabase(fbApp);
+
+// ── ADMIN CREDENTIALS (change password before deploying!) ────────
+const ADMIN_USERNAME = 'admin';
+const ADMIN_PASSWORD = 'pesleague2025'; // ← CHANGE THIS
+
+// ── HELPERS ──────────────────────────────────────────────────────
+const dbRef = path => ref(db, path);
+async function dbGet(path) { const s = await get(dbRef(path)); return s.exists() ? s.val() : null; }
+async function dbSet(path, val) { await set(dbRef(path), val); }
+async function dbUpdate(path, val) { await update(dbRef(path), val); }
+async function dbRemove(path) { await remove(dbRef(path)); }
+
+function setSyncStatus(s) {
+  const dot = document.getElementById('syncDot'), lbl = document.getElementById('syncLabel');
+  dot.className = 'sync-dot' + (s==='syncing'?' syncing':s==='error'?' error':'');
+  lbl.textContent = s==='syncing'?'Saving…':s==='error'?'Offline':'Live';
+}
+function showToast(msg) {
+  const t = document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+function showAuthErr(el,msg){el.textContent=msg;el.classList.add('show');}
+function clearAuthErr(el){el.classList.remove('show');}
+
+// ── AUTH STATE ────────────────────────────────────────────────────
+let currentUser = null;
+
+function getSession(){ try{const s=localStorage.getItem('pes_sess');return s?JSON.parse(s):null;}catch(e){return null;} }
+function setSession(u){ try{localStorage.setItem('pes_sess',JSON.stringify(u));}catch(e){} }
+function clearSession(){ try{localStorage.removeItem('pes_sess');}catch(e){} }
+
+window.showLogin = function(){
+  document.getElementById('loginForm').style.display='';
+  document.getElementById('registerForm').style.display='none';
+};
+window.showRegister = function(){
+  document.getElementById('loginForm').style.display='none';
+  document.getElementById('registerForm').style.display='';
+  document.getElementById('registerSuccess').classList.remove('show');
 };
 
-// ═══════════════════════════════════════════════════════════════════
-//  CLOUD STORAGE  (uses Anthropic artifacts storage API)
-// ═══════════════════════════════════════════════════════════════════
-async function cloudGet(key) {
-  try {
-    const r = await window.storage.get(CONFIG.STORAGE_KEY + ':' + key, true);
-    return r ? JSON.parse(r.value) : null;
-  } catch(e) { return null; }
-}
-async function cloudSet(key, val) {
-  try {
-    await window.storage.set(CONFIG.STORAGE_KEY + ':' + key, JSON.stringify(val), true);
-    return true;
-  } catch(e) { return false; }
-}
-
-// ═══════════════════════════════════════════════════════════════════
-//  AUTH STATE
-// ═══════════════════════════════════════════════════════════════════
-let currentUser = null; // { username, role: 'admin'|'editor'|'viewer' }
-
-function getSession() {
-  try { const s = localStorage.getItem('pes_session'); return s ? JSON.parse(s) : null; } catch(e) { return null; }
-}
-function setSession(u) {
-  try { localStorage.setItem('pes_session', JSON.stringify(u)); } catch(e) {}
-}
-function clearSession() {
-  try { localStorage.removeItem('pes_session'); } catch(e) {}
-}
-
-// ═══════════════════════════════════════════════════════════════════
-//  AUTH FUNCTIONS
-// ═══════════════════════════════════════════════════════════════════
-function showLogin() {
-  document.getElementById('loginForm').style.display = '';
-  document.getElementById('registerForm').style.display = 'none';
-}
-function showRegister() {
-  document.getElementById('loginForm').style.display = 'none';
-  document.getElementById('registerForm').style.display = '';
-}
-
-async function doLogin() {
+window.doLogin = async function(){
   const username = document.getElementById('loginUser').value.trim();
   const password = document.getElementById('loginPass').value;
   const errEl = document.getElementById('loginError');
-  errEl.classList.remove('show');
-  if (!username || !password) { showAuthError(errEl, 'Please fill in all fields'); return; }
+  clearAuthErr(errEl);
+  if(!username||!password){showAuthErr(errEl,'Please fill in all fields');return;}
 
-  setAuthLoading(true);
+  document.getElementById('loginLoading').style.display='flex';
+  document.getElementById('loginBtn').disabled=true;
 
-  // Check admin
-  if (username === CONFIG.ADMIN_USERNAME && password === CONFIG.ADMIN_PASSWORD) {
-    currentUser = { username, role: 'admin' };
+  // Admin check
+  if(username===ADMIN_USERNAME && password===ADMIN_PASSWORD){
+    currentUser={username,role:'admin'};
     setSession(currentUser);
-    setAuthLoading(false);
-    await bootApp();
+    document.getElementById('loginLoading').style.display='none';
+    document.getElementById('loginBtn').disabled=false;
+    bootApp();
     return;
   }
 
-  // Check registered users
-  const users = await cloudGet('users') || [];
-  const user = users.find(u => u.username === username);
-  if (!user) { setAuthLoading(false); showAuthError(errEl, 'User not found'); return; }
-  if (user.password !== btoa(password)) { setAuthLoading(false); showAuthError(errEl, 'Incorrect password'); return; }
-  if (user.role === 'pending') { setAuthLoading(false); showAuthError(errEl, 'Your access request is pending admin approval'); return; }
+  // Firebase user check
+  try{
+    const userData = await dbGet('users/'+username);
+    if(!userData){
+      document.getElementById('loginLoading').style.display='none';
+      document.getElementById('loginBtn').disabled=false;
+      showAuthErr(errEl,'User not found');return;
+    }
+    if(userData.password !== btoa(password)){
+      document.getElementById('loginLoading').style.display='none';
+      document.getElementById('loginBtn').disabled=false;
+      showAuthErr(errEl,'Incorrect password');return;
+    }
+    if(userData.role==='pending'){
+      document.getElementById('loginLoading').style.display='none';
+      document.getElementById('loginBtn').disabled=false;
+      showAuthErr(errEl,'Your request is pending admin approval');return;
+    }
+    currentUser={username,role:userData.role};
+    setSession(currentUser);
+    document.getElementById('loginLoading').style.display='none';
+    document.getElementById('loginBtn').disabled=false;
+    bootApp();
+  }catch(e){
+    document.getElementById('loginLoading').style.display='none';
+    document.getElementById('loginBtn').disabled=false;
+    showAuthErr(errEl,'Connection error. Check internet.');
+  }
+};
 
-  currentUser = { username, role: user.role };
-  setSession(currentUser);
-  setAuthLoading(false);
-  await bootApp();
-}
-
-async function doRegister() {
+window.doRegister = async function(){
   const name = document.getElementById('regName').value.trim();
-  const username = document.getElementById('regUser').value.trim().toLowerCase();
+  const username = document.getElementById('regUser').value.trim().toLowerCase().replace(/\s+/g,'');
   const password = document.getElementById('regPass').value;
   const errEl = document.getElementById('registerError');
-  errEl.classList.remove('show');
+  clearAuthErr(errEl);
+  document.getElementById('registerSuccess').classList.remove('show');
 
-  if (!name || !username || !password) { showAuthError(errEl, 'Please fill in all fields'); return; }
-  if (username === CONFIG.ADMIN_USERNAME) { showAuthError(errEl, 'That username is reserved'); return; }
-  if (password.length < 4) { showAuthError(errEl, 'Password must be at least 4 characters'); return; }
+  if(!name||!username||!password){showAuthErr(errEl,'Please fill in all fields');return;}
+  if(username===ADMIN_USERNAME){showAuthErr(errEl,'That username is reserved');return;}
+  if(password.length<4){showAuthErr(errEl,'Password must be at least 4 characters');return;}
 
-  setAuthLoading(true);
-  const users = await cloudGet('users') || [];
-  if (users.find(u => u.username === username)) { setAuthLoading(false); showAuthError(errEl, 'Username already taken'); return; }
+  document.getElementById('registerLoading').style.display='flex';
+  document.getElementById('registerBtn').disabled=true;
 
-  users.push({ username, name, password: btoa(password), role: 'pending' });
-  await cloudSet('users', users);
-  setAuthLoading(false);
-  document.getElementById('requestSentBanner').classList.add('show');
-  document.getElementById('regName').value = '';
-  document.getElementById('regUser').value = '';
-  document.getElementById('regPass').value = '';
-}
+  try{
+    const existing = await dbGet('users/'+username);
+    if(existing){
+      document.getElementById('registerLoading').style.display='none';
+      document.getElementById('registerBtn').disabled=false;
+      showAuthErr(errEl,'Username already taken');return;
+    }
+    await dbSet('users/'+username,{username,name,password:btoa(password),role:'pending',requestedAt:Date.now()});
+    document.getElementById('registerLoading').style.display='none';
+    document.getElementById('registerBtn').disabled=false;
+    document.getElementById('registerSuccess').classList.add('show');
+    document.getElementById('regName').value='';
+    document.getElementById('regUser').value='';
+    document.getElementById('regPass').value='';
+  }catch(e){
+    document.getElementById('registerLoading').style.display='none';
+    document.getElementById('registerBtn').disabled=false;
+    showAuthErr(errEl,'Connection error. Check internet.');
+  }
+};
 
-function showAuthError(el, msg) { el.textContent = msg; el.classList.add('show'); }
-function setAuthLoading(on) { document.getElementById('authLoading').style.display = on ? 'flex' : 'none'; }
-
-function doLogout() {
-  clearSession();
-  currentUser = null;
-  document.getElementById('appShell').style.display = 'none';
+window.doLogout = function(){
+  clearSession(); currentUser=null;
+  document.getElementById('appShell').style.display='none';
+  document.getElementById('readonlyNotice').style.display='none';
   document.getElementById('authScreen').classList.remove('hidden');
   showLogin();
-}
+};
 
-// ═══════════════════════════════════════════════════════════════════
-//  APP BOOT
-// ═══════════════════════════════════════════════════════════════════
-async function bootApp() {
-  setSyncStatus('syncing');
-  await loadState();
-  setSyncStatus('ok');
+// ── BOOT APP ─────────────────────────────────────────────────────
+async function bootApp(){
+  document.getElementById('authScreen').classList.add('hidden');
+  document.getElementById('appShell').style.display='';
 
-  // Set up UI for role
-  const isEditor = currentUser.role === 'admin' || currentUser.role === 'editor';
-  if (!isEditor) {
+  const isEditor = currentUser.role==='admin'||currentUser.role==='editor';
+  if(!isEditor){
     document.body.classList.add('readonly');
-    document.getElementById('readonlyNotice').style.display = '';
+    document.getElementById('readonlyNotice').style.display='flex';
   } else {
     document.body.classList.remove('readonly');
-    document.getElementById('readonlyNotice').style.display = 'none';
+    document.getElementById('readonlyNotice').style.display='none';
   }
-  if (currentUser.role === 'admin') {
-    document.getElementById('adminNavBtn').style.display = '';
-  }
+  if(currentUser.role==='admin') document.getElementById('adminNavBtn').style.display='';
 
-  // Header
   const initials = currentUser.username.slice(0,2).toUpperCase();
-  document.getElementById('headerAvatar').textContent = initials;
-  document.getElementById('headerName').textContent = currentUser.username;
+  document.getElementById('headerAvatar').textContent=initials;
+  document.getElementById('headerName').textContent=currentUser.username;
 
-  // Hide auth, show app
-  document.getElementById('authScreen').classList.add('hidden');
-  document.getElementById('appShell').style.display = '';
+  // Live listener for league state
+  onValue(dbRef('state'), snap=>{
+    const s = snap.val();
+    if(s){
+      teams      = s.teams      ? Object.values(s.teams) : DEFAULT_TEAMS.map(t=>({...t}));
+      matches    = s.matches    ? Object.values(s.matches) : [];
+      nextTeamId = s.nextTeamId || 4;
+      fixtures   = s.fixtures   ? Object.values(s.fixtures) : [];
+    } else {
+      teams=[...DEFAULT_TEAMS.map(t=>({...t}))];matches=[];nextTeamId=4;fixtures=[];
+      if(teams.length>=2){fixtures=generateFixtures();}
+      saveState();
+    }
+    teams.forEach(t=>{if(!('logo' in t))t.logo=null;});
+    renderTable();
+    setSyncStatus('ok');
+  });
+
+  // Live listener for pending requests (admin only)
+  if(currentUser.role==='admin'){
+    onValue(dbRef('users'), snap=>{
+      const users = snap.val()||{};
+      const pending = Object.values(users).filter(u=>u.role==='pending');
+      const dot = document.getElementById('adminDot');
+      if(pending.length>0) dot.classList.add('show'); else dot.classList.remove('show');
+    });
+  }
 
   renderTable();
-  if (currentUser.role === 'admin') checkPendingRequests();
-
-  // Auto-refresh every 30 seconds
-  setInterval(async () => {
-    setSyncStatus('syncing');
-    await loadState();
-    setSyncStatus('ok');
-    renderTable();
-    checkPendingRequests();
-  }, 30000);
 }
 
-// ═══════════════════════════════════════════════════════════════════
-//  SYNC STATUS
-// ═══════════════════════════════════════════════════════════════════
-function setSyncStatus(status) {
-  const dot = document.getElementById('syncDot');
-  const label = document.getElementById('syncLabel');
-  dot.className = 'sync-dot' + (status === 'syncing' ? ' syncing' : status === 'error' ? ' error' : '');
-  label.textContent = status === 'syncing' ? 'Syncing...' : status === 'error' ? 'Offline' : 'Synced';
-}
+// ── ADMIN ─────────────────────────────────────────────────────────
+window.renderAdminPanel = async function(){
+  const usersData = await dbGet('users')||{};
+  const allUsers = Object.values(usersData);
+  const pending = allUsers.filter(u=>u.role==='pending');
+  const approved = allUsers.filter(u=>u.role!=='pending');
 
-// ═══════════════════════════════════════════════════════════════════
-//  ADMIN HELPERS
-// ═══════════════════════════════════════════════════════════════════
-async function checkPendingRequests() {
-  const users = await cloudGet('users') || [];
-  const pending = users.filter(u => u.role === 'pending');
-  const dot = document.getElementById('adminNotifDot');
-  if (pending.length > 0) dot.classList.add('show'); else dot.classList.remove('show');
-}
-
-async function renderAdminPanel() {
-  const users = await cloudGet('users') || [];
-  const pending = users.filter(u => u.role === 'pending');
-  const approved = users.filter(u => u.role !== 'pending');
-
-  // Pending
   const pendingEl = document.getElementById('pendingList');
-  if (pending.length === 0) {
-    pendingEl.innerHTML = '<div class="empty-state" style="padding:1.5rem"><div class="icon">✅</div><p>No pending requests</p></div>';
+  if(pending.length===0){
+    pendingEl.innerHTML='<div class="empty-state" style="padding:1rem"><div class="icon" style="font-size:2rem">✅</div><p>No pending requests</p></div>';
   } else {
-    pendingEl.innerHTML = pending.map(u => `
+    pendingEl.innerHTML=pending.map(u=>`
       <div class="user-list-item">
         <div>
-          <div style="font-weight:700">${u.name || u.username}</div>
+          <div style="font-weight:700">${u.name||u.username}</div>
           <div style="font-size:0.75rem;color:var(--gray-text)">@${u.username}</div>
         </div>
-        <div style="display:flex;gap:8px;align-items:center">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
           <button class="btn-sm primary" onclick="approveUser('${u.username}','editor')">✅ Editor</button>
           <button class="btn-sm cancel" onclick="approveUser('${u.username}','viewer')">👁 Viewer</button>
-          <button class="btn-danger" style="padding:6px 10px;" onclick="denyUser('${u.username}')">✕</button>
+          <button class="btn-danger" style="padding:6px 10px" onclick="denyUser('${u.username}')">✕ Deny</button>
         </div>
       </div>
     `).join('');
   }
 
-  // All users
   const usersEl = document.getElementById('usersList');
-  const allEntries = [
-    { username: CONFIG.ADMIN_USERNAME, name: 'Admin', role: 'admin' },
-    ...approved
-  ];
-  usersEl.innerHTML = allEntries.map(u => `
+  const entries = [{username:ADMIN_USERNAME,name:'Admin',role:'admin'},...approved];
+  usersEl.innerHTML=entries.map(u=>`
     <div class="user-list-item">
       <div>
-        <div style="font-weight:700">${u.name || u.username}</div>
+        <div style="font-weight:700">${u.name||u.username}</div>
         <div style="font-size:0.75rem;color:var(--gray-text)">@${u.username}</div>
       </div>
-      <div style="display:flex;gap:8px;align-items:center">
-        <span class="user-role-badge role-${u.role}">${u.role}</span>
-        ${u.username !== CONFIG.ADMIN_USERNAME ? `
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span class="role-badge role-${u.role}">${u.role}</span>
+        ${u.username!==ADMIN_USERNAME?`
           <button class="btn-sm ${u.role==='editor'?'cancel':'primary'}" onclick="setUserRole('${u.username}','${u.role==='editor'?'viewer':'editor'}')">
-            ${u.role === 'editor' ? '→ Viewer' : '→ Editor'}
+            ${u.role==='editor'?'→ Viewer':'→ Editor'}
           </button>
-          <button class="btn-danger" style="padding:6px 10px;" onclick="removeUser('${u.username}')">✕</button>
-        ` : ''}
+          <button class="btn-danger" style="padding:6px 10px" onclick="removeUser('${u.username}')">Remove</button>
+        `:''}
       </div>
     </div>
   `).join('');
-}
+};
 
-async function approveUser(username, role) {
-  const users = await cloudGet('users') || [];
-  const u = users.find(x => x.username === username);
-  if (u) u.role = role;
-  await cloudSet('users', users);
-  showToast(`✅ ${username} approved as ${role}`);
+window.approveUser = async function(username, role){
+  await dbUpdate('users/'+username,{role});
+  showToast('✅ '+username+' approved as '+role);
   renderAdminPanel();
-  checkPendingRequests();
-}
-async function denyUser(username) {
-  const users = await cloudGet('users') || [];
-  const filtered = users.filter(x => x.username !== username);
-  await cloudSet('users', filtered);
-  showToast(`🗑️ ${username} denied`);
+};
+window.denyUser = async function(username){
+  await dbRemove('users/'+username);
+  showToast('🗑️ '+username+' denied');
   renderAdminPanel();
-  checkPendingRequests();
-}
-async function setUserRole(username, role) {
-  const users = await cloudGet('users') || [];
-  const u = users.find(x => x.username === username);
-  if (u) u.role = role;
-  await cloudSet('users', users);
-  showToast(`Updated ${username} → ${role}`);
+};
+window.setUserRole = async function(username, role){
+  await dbUpdate('users/'+username,{role});
+  showToast('Updated '+username+' → '+role);
   renderAdminPanel();
-}
-async function removeUser(username) {
-  if (!confirm(`Remove user "${username}"?`)) return;
-  const users = await cloudGet('users') || [];
-  await cloudSet('users', users.filter(x => x.username !== username));
-  showToast(`🗑️ ${username} removed`);
+};
+window.removeUser = async function(username){
+  if(!confirm('Remove user "'+username+'"?'))return;
+  await dbRemove('users/'+username);
+  showToast('🗑️ '+username+' removed');
   renderAdminPanel();
-}
+};
 
-// ═══════════════════════════════════════════════════════════════════
-//  LEAGUE STATE  (saved to cloud)
-// ═══════════════════════════════════════════════════════════════════
-const DEFAULT_TEAMS = [
-  { id: 1, name: 'Soufiane', logo: null },
-  { id: 2, name: 'Twist', logo: null },
-  { id: 3, name: 'Talaba Tetouan', logo: null }
+// ── LEAGUE STATE ─────────────────────────────────────────────────
+const DEFAULT_TEAMS=[
+  {id:1,name:'Soufiane',logo:null},
+  {id:2,name:'Twist',logo:null},
+  {id:3,name:'Talaba Tetouan',logo:null}
 ];
+let teams=[],matches=[],nextTeamId=4,fixtures=[];
 
-let teams = [], matches = [], nextTeamId = 4, fixtures = [];
-
-async function loadState() {
-  const s = await cloudGet('state');
-  if (s) {
-    teams      = s.teams      || DEFAULT_TEAMS.map(t => ({...t}));
-    matches    = s.matches    || [];
-    nextTeamId = s.nextTeamId || 4;
-    fixtures   = s.fixtures   || [];
-  } else {
-    teams = DEFAULT_TEAMS.map(t => ({...t}));
-    matches = []; nextTeamId = 4; fixtures = [];
-    if (fixtures.length === 0 && teams.length >= 2) fixtures = generateFixtures();
-    await saveState();
-  }
-  teams.forEach(t => { if (!('logo' in t)) t.logo = null; });
-  if (fixtures.length === 0 && teams.length >= 2) { fixtures = generateFixtures(); await saveState(); }
-}
-
-async function saveState() {
+async function saveState(){
   setSyncStatus('syncing');
-  const ok = await cloudSet('state', { teams, matches, nextTeamId, fixtures });
-  setSyncStatus(ok ? 'ok' : 'error');
+  try{
+    // Convert arrays to objects keyed by id for Firebase
+    const teamsObj={}, matchesObj={}, fixturesObj={};
+    teams.forEach(t=>{teamsObj[t.id]=t;});
+    matches.forEach(m=>{matchesObj[m.id]=m;});
+    fixtures.forEach(f=>{fixturesObj[f.id]=f;});
+    await dbSet('state',{teams:teamsObj,matches:matchesObj,nextTeamId,fixtures:fixturesObj});
+    setSyncStatus('ok');
+  }catch(e){ setSyncStatus('error'); showToast('⚠️ Save failed — check connection'); }
 }
 
-// ═══════════════════════════════════════════════════════════════════
-//  LOGO HELPERS (same as original)
-// ═══════════════════════════════════════════════════════════════════
-function getInitials(name) { return name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2); }
-function teamLogoHTML(team, size) {
-  size = size || 24;
-  if (team && team.logo) return '<img src="' + team.logo + '" style="width:' + size + 'px;height:' + size + 'px;border-radius:4px;object-fit:contain;" alt="">';
-  const ini = team ? getInitials(team.name) : '?';
-  return '<span class="team-initials-sm" style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size*0.55) + 'px;">' + ini + '</span>';
-}
-function fixtureLogoHTML(team) {
-  if (team && team.logo) return '<img src="' + team.logo + '" class="fixture-logo" alt="">';
-  const ini = team ? getInitials(team.name) : '?';
-  return '<span class="fixture-initials">' + ini + '</span>';
-}
-
-// ═══════════════════════════════════════════════════════════════════
-//  FIXTURE GENERATOR
-// ═══════════════════════════════════════════════════════════════════
-function roundRobinSchedule(ids) {
-  const list = ids.slice();
-  if (list.length % 2 !== 0) list.push(null);
-  const half = list.length / 2, rounds = [], total = list.length - 1;
-  for (let r = 0; r < total; r++) {
-    const pairs = [];
-    for (let i = 0; i < half; i++) {
-      const h = list[i], a = list[list.length-1-i];
-      if (h !== null && a !== null) pairs.push([h,a]);
-    }
+// ── FIXTURE GENERATOR ─────────────────────────────────────────────
+function roundRobinSchedule(ids){
+  const list=ids.slice();
+  if(list.length%2!==0)list.push(null);
+  const half=list.length/2,rounds=[],total=list.length-1;
+  for(let r=0;r<total;r++){
+    const pairs=[];
+    for(let i=0;i<half;i++){const h=list[i],a=list[list.length-1-i];if(h!==null&&a!==null)pairs.push([h,a]);}
     rounds.push(pairs);
-    const last = list.splice(list.length-1,1)[0];
-    list.splice(1,0,last);
+    const last=list.splice(list.length-1,1)[0];list.splice(1,0,last);
   }
   return rounds;
 }
-function generateFixtures() {
-  const ids = teams.map(t => t.id);
-  if (ids.length < 2) return [];
-  const leg1 = roundRobinSchedule(ids.slice());
-  const leg2 = leg1.map(r => r.map(p => [p[1],p[0]]));
-  const leg3 = leg1.map(r => r.map(p => [p[0],p[1]]));
-  let fxList = [], fxId = Date.now();
-  function addPhase(rounds, phase) {
-    rounds.forEach((round, ri) => round.forEach(pair => {
-      fxList.push({ id: fxId++, phase, round: ri+1, homeId: pair[0], awayId: pair[1], homeGoals: null, awayGoals: null });
-    }));
-  }
-  addPhase(leg1,1); addPhase(leg2,2); addPhase(leg3,3);
+function generateFixtures(){
+  const ids=teams.map(t=>t.id);if(ids.length<2)return[];
+  const leg1=roundRobinSchedule(ids.slice());
+  const leg2=leg1.map(r=>r.map(p=>[p[1],p[0]]));
+  const leg3=leg1.map(r=>r.map(p=>[p[0],p[1]]));
+  let fxList=[],fxId=Date.now();
+  function addPhase(rounds,phase){rounds.forEach((round,ri)=>round.forEach(pair=>{fxList.push({id:fxId++,phase,round:ri+1,homeId:pair[0],awayId:pair[1],homeGoals:null,awayGoals:null});}));}
+  addPhase(leg1,1);addPhase(leg2,2);addPhase(leg3,3);
   return fxList;
 }
 
-// ═══════════════════════════════════════════════════════════════════
-//  NAV
-// ═══════════════════════════════════════════════════════════════════
-function showSection(id) {
-  document.querySelectorAll('.section').forEach(s => s.classList.remove('visible'));
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('section-' + id).classList.add('visible');
-  // Match button
-  const map = ['table','schedule','matches','teams','admin'];
-  const btns = document.querySelectorAll('.nav-btn');
-  btns.forEach(b => { if (b.textContent.toLowerCase().includes(id.slice(0,4))) b.classList.add('active'); });
-  if (id === 'table')    renderTable();
-  if (id === 'schedule') renderSchedule();
-  if (id === 'matches')  { renderSelects(); renderMatches(); }
-  if (id === 'teams')    renderTeams();
-  if (id === 'admin')    renderAdminPanel();
+// ── LOGO HELPERS ──────────────────────────────────────────────────
+function getInitials(n){return n.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);}
+function teamLogoHTML(team,size){
+  size=size||24;
+  if(team&&team.logo)return'<img src="'+team.logo+'" style="width:'+size+'px;height:'+size+'px;border-radius:4px;object-fit:contain;" alt="">';
+  const ini=team?getInitials(team.name):'?';
+  return'<span class="team-initials-sm" style="width:'+size+'px;height:'+size+'px;font-size:'+Math.round(size*0.55)+'px;">'+ini+'</span>';
+}
+function fixtureLogoHTML(team){
+  if(team&&team.logo)return'<img src="'+team.logo+'" class="fixture-logo" alt="">';
+  return'<span class="fixture-initials">'+(team?getInitials(team.name):'?')+'</span>';
 }
 
-// ═══════════════════════════════════════════════════════════════════
-//  STANDINGS
-// ═══════════════════════════════════════════════════════════════════
-function computeStandings() {
-  const stats = {};
-  teams.forEach(t => { stats[t.id] = { id:t.id, name:t.name, mp:0, w:0, d:0, l:0, gf:0, ga:0, pts:0 }; });
-  fixtures.forEach(f => {
-    if (f.homeGoals === null) return;
-    if (!stats[f.homeId] || !stats[f.awayId]) return;
-    const h = stats[f.homeId], a = stats[f.awayId];
-    h.mp++; a.mp++;
-    h.gf += f.homeGoals; h.ga += f.awayGoals;
-    a.gf += f.awayGoals; a.ga += f.homeGoals;
-    if (f.homeGoals > f.awayGoals)      { h.w++; h.pts+=3; a.l++; }
-    else if (f.homeGoals < f.awayGoals) { a.w++; a.pts+=3; h.l++; }
-    else                                { h.d++; a.d++; h.pts++; a.pts++; }
+// ── NAV ───────────────────────────────────────────────────────────
+window.showSection = function(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('visible'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('section-'+id).classList.add('visible');
+  document.querySelectorAll('.nav-btn').forEach(b=>{if(b.textContent.trim().toLowerCase().includes(id.slice(0,4).toLowerCase()))b.classList.add('active');});
+  if(id==='table')renderTable();
+  if(id==='schedule')renderSchedule();
+  if(id==='matches'){renderSelects();renderMatches();}
+  if(id==='teams')renderTeams();
+  if(id==='admin')renderAdminPanel();
+};
+
+// ── STANDINGS ─────────────────────────────────────────────────────
+function computeStandings(){
+  const stats={};
+  teams.forEach(t=>{stats[t.id]={id:t.id,name:t.name,mp:0,w:0,d:0,l:0,gf:0,ga:0,pts:0};});
+  fixtures.forEach(f=>{
+    if(f.homeGoals===null)return;
+    if(!stats[f.homeId]||!stats[f.awayId])return;
+    const h=stats[f.homeId],a=stats[f.awayId];
+    h.mp++;a.mp++;h.gf+=f.homeGoals;h.ga+=f.awayGoals;a.gf+=f.awayGoals;a.ga+=f.homeGoals;
+    if(f.homeGoals>f.awayGoals){h.w++;h.pts+=3;a.l++;}
+    else if(f.homeGoals<f.awayGoals){a.w++;a.pts+=3;h.l++;}
+    else{h.d++;a.d++;h.pts++;a.pts++;}
   });
-  return Object.values(stats).sort((a,b) => {
-    if (b.pts !== a.pts) return b.pts - a.pts;
-    const gdA = a.gf-a.ga, gdB = b.gf-b.ga;
-    if (gdB !== gdA) return gdB - gdA;
-    return b.gf - a.gf;
+  return Object.values(stats).sort((a,b)=>{
+    if(b.pts!==a.pts)return b.pts-a.pts;
+    const gda=a.gf-a.ga,gdb=b.gf-b.ga;if(gdb!==gda)return gdb-gda;return b.gf-a.gf;
   });
 }
 
-function renderTable() {
-  const standings = computeStandings();
-  const tbody = document.getElementById('tableBody');
-  tbody.innerHTML = '';
-  standings.forEach((t, i) => {
-    const team = teams.find(x => x.id === t.id);
-    const gd = t.gf - t.ga;
-    const gdClass = gd > 0 ? 'gd-pos' : gd < 0 ? 'gd-neg' : 'gd-zero';
-    const gdStr = gd > 0 ? '+'+gd : String(gd);
-    const row = document.createElement('tr');
-    row.innerHTML =
-      '<td><span class="rank ' + (['rank-1','rank-2','rank-3'][i]||'') + '">' + (i+1) + '</span></td>' +
-      '<td><span class="team-name-cell">' + teamLogoHTML(team) + ' ' + t.name + '</span></td>' +
-      '<td>' + t.mp + '</td><td class="w-cell">' + t.w + '</td>' +
-      '<td class="d-cell">' + t.d + '</td><td class="l-cell">' + t.l + '</td>' +
-      '<td>' + t.gf + '</td><td>' + t.ga + '</td>' +
-      '<td class="' + gdClass + '">' + gdStr + '</td>' +
-      '<td class="pts-cell">' + t.pts + '</td>';
+function renderTable(){
+  const standings=computeStandings();
+  const tbody=document.getElementById('tableBody');tbody.innerHTML='';
+  standings.forEach((t,i)=>{
+    const team=teams.find(x=>x.id===t.id);
+    const gd=t.gf-t.ga,gdClass=gd>0?'gd-pos':gd<0?'gd-neg':'gd-zero',gdStr=gd>0?'+'+gd:String(gd);
+    const row=document.createElement('tr');
+    row.innerHTML='<td><span class="rank '+(['rank-1','rank-2','rank-3'][i]||'')+'">'+(i+1)+'</span></td>'+
+      '<td><span class="team-name-cell">'+teamLogoHTML(team)+' '+t.name+'</span></td>'+
+      '<td>'+t.mp+'</td><td class="w-cell">'+t.w+'</td><td class="d-cell">'+t.d+'</td><td class="l-cell">'+t.l+'</td>'+
+      '<td>'+t.gf+'</td><td>'+t.ga+'</td><td class="'+gdClass+'">'+gdStr+'</td><td class="pts-cell">'+t.pts+'</td>';
     tbody.appendChild(row);
   });
-  const played = fixtures.filter(f => f.homeGoals !== null).length;
-  const totalGoals = fixtures.reduce((s,f) => f.homeGoals !== null ? s+f.homeGoals+f.awayGoals : s, 0);
-  const leader = standings[0];
-  document.getElementById('statsBar').innerHTML =
-    '<div class="stat-chip"><div class="stat-chip-val">' + teams.length + '</div><div class="stat-chip-label">Teams<br>Registered</div></div>' +
-    '<div class="stat-chip"><div class="stat-chip-val">' + played + '</div><div class="stat-chip-label">Matches<br>Played</div></div>' +
-    '<div class="stat-chip"><div class="stat-chip-val">' + totalGoals + '</div><div class="stat-chip-label">Total<br>Goals</div></div>' +
-    (leader ? '<div class="stat-chip"><div class="stat-chip-val" style="font-size:1rem;color:var(--gold)">🏆</div><div class="stat-chip-label">Leader:<br>' + leader.name + '</div></div>' : '');
+  const played=fixtures.filter(f=>f.homeGoals!==null).length;
+  const totalGoals=fixtures.reduce((s,f)=>f.homeGoals!==null?s+f.homeGoals+f.awayGoals:s,0);
+  const leader=standings[0];
+  document.getElementById('statsBar').innerHTML=
+    '<div class="stat-chip"><div class="stat-chip-val">'+teams.length+'</div><div class="stat-chip-label">Teams<br>Registered</div></div>'+
+    '<div class="stat-chip"><div class="stat-chip-val">'+played+'</div><div class="stat-chip-label">Matches<br>Played</div></div>'+
+    '<div class="stat-chip"><div class="stat-chip-val">'+totalGoals+'</div><div class="stat-chip-label">Total<br>Goals</div></div>'+
+    (leader?'<div class="stat-chip"><div class="stat-chip-val" style="font-size:1rem;color:var(--gold)">🏆</div><div class="stat-chip-label">Leader:<br>'+leader.name+'</div></div>':'');
 }
 
-// ═══════════════════════════════════════════════════════════════════
-//  SCHEDULE RENDER (same as original)
-// ═══════════════════════════════════════════════════════════════════
-function renderSchedule() {
-  const container = document.getElementById('scheduleContainer');
-  const progressBar = document.getElementById('scheduleProgress');
-  const isEditor = currentUser && (currentUser.role === 'admin' || currentUser.role === 'editor');
-  if (fixtures.length === 0) {
-    container.innerHTML = '<div class="empty-state"><div class="icon">📅</div><p>No fixtures yet.</p></div>';
-    progressBar.innerHTML = ''; return;
-  }
-  const played = fixtures.filter(f => f.homeGoals !== null).length;
-  const pct = Math.round((played/fixtures.length)*100);
-  progressBar.innerHTML =
-    '<span>' + played + ' / ' + fixtures.length + ' played</span>' +
-    '<div class="progress-track"><div class="progress-fill" style="width:'+pct+'%"></div></div>' +
-    '<span>' + pct + '%</span>';
-  const phaseLabels = {1:'🏠 Phase 1 — 1st Leg',2:'✈️ Phase 2 — 2nd Leg',3:'🔥 Phase 3 — 3rd Leg'};
-  const phaseColors = {1:'var(--blue)',2:'var(--green)',3:'var(--gold)'};
-  let html = '';
-  [1,2,3].forEach(ph => {
-    const phaseFx = fixtures.filter(f => f.phase === ph);
-    if (!phaseFx.length) return;
-    const maxRound = Math.max(...phaseFx.map(f => f.round));
-    html += '<div class="phase-block"><div class="phase-heading" style="color:'+phaseColors[ph]+'">' + phaseLabels[ph] + '</div>';
-    for (let r = 1; r <= maxRound; r++) {
-      const roundFx = phaseFx.filter(f => f.round === r);
-      if (!roundFx.length) continue;
-      html += '<div class="round-block"><div class="round-header">Matchday ' + r + '</div>';
-      roundFx.forEach(f => {
-        const ht = teams.find(t => t.id === f.homeId), at = teams.find(t => t.id === f.awayId);
-        if (!ht || !at) return;
-        const isPlayed = f.homeGoals !== null;
-        const scoreBox = isPlayed
-          ? '<span class="fixture-score-result">' + f.homeGoals + ' - ' + f.awayGoals + '</span>'
-          : '<span class="fixture-score-pending">VS</span>';
-        const editBtn = isPlayed && isEditor ? '<button class="fixture-edit-btn" onclick="event.stopPropagation();openResultModal('+f.id+')">✏️</button>' : '';
-        const clickAttr = (!isPlayed && isEditor) ? 'onclick="openResultModal('+f.id+')"' : '';
-        html += '<div class="fixture-item ' + (isPlayed?'played':'') + '" ' + clickAttr + '>' +
-          '<div class="fixture-teams">' + fixtureLogoHTML(ht) +
-          '<span class="fixture-home">' + ht.name + '</span>' +
-          '<div class="fixture-score-box">' + scoreBox + '</div>' +
-          '<span class="fixture-away">' + at.name + '</span>' + fixtureLogoHTML(at) +
-          '</div>' + editBtn + '</div>';
+// ── SCHEDULE ──────────────────────────────────────────────────────
+function renderSchedule(){
+  const container=document.getElementById('scheduleContainer');
+  const progressBar=document.getElementById('scheduleProgress');
+  const isEditor=currentUser&&(currentUser.role==='admin'||currentUser.role==='editor');
+  if(fixtures.length===0){container.innerHTML='<div class="empty-state"><div class="icon">📅</div><p>No fixtures yet.</p></div>';progressBar.innerHTML='';return;}
+  const played=fixtures.filter(f=>f.homeGoals!==null).length;
+  const pct=Math.round((played/fixtures.length)*100);
+  progressBar.innerHTML='<span>'+played+' / '+fixtures.length+' played</span><div class="progress-track"><div class="progress-fill" style="width:'+pct+'%"></div></div><span>'+pct+'%</span>';
+  const phaseLabels={1:'🏠 Phase 1 — 1st Leg',2:'✈️ Phase 2 — 2nd Leg',3:'🔥 Phase 3 — 3rd Leg'};
+  const phaseColors={1:'var(--blue)',2:'var(--green)',3:'var(--gold)'};
+  let html='';
+  [1,2,3].forEach(ph=>{
+    const phaseFx=fixtures.filter(f=>f.phase===ph);if(!phaseFx.length)return;
+    const maxRound=Math.max(...phaseFx.map(f=>f.round));
+    html+='<div class="phase-block"><div class="phase-heading" style="color:'+phaseColors[ph]+'">'+phaseLabels[ph]+'</div>';
+    for(let r=1;r<=maxRound;r++){
+      const roundFx=phaseFx.filter(f=>f.round===r);if(!roundFx.length)continue;
+      html+='<div class="round-block"><div class="round-header">Matchday '+r+'</div>';
+      roundFx.forEach(f=>{
+        const ht=teams.find(t=>t.id===f.homeId),at=teams.find(t=>t.id===f.awayId);if(!ht||!at)return;
+        const isPlayed=f.homeGoals!==null;
+        const scoreBox=isPlayed?'<span class="fixture-score-result">'+f.homeGoals+' - '+f.awayGoals+'</span>':'<span class="fixture-score-pending">VS</span>';
+        const editBtn=isPlayed&&isEditor?'<button class="fixture-edit-btn" onclick="event.stopPropagation();openResultModal('+f.id+')">✏️</button>':'';
+        const clickAttr=(!isPlayed&&isEditor)?'onclick="openResultModal('+f.id+')"':'';
+        html+='<div class="fixture-item '+(isPlayed?'played':'')+'" '+clickAttr+'>'+
+          '<div class="fixture-teams">'+fixtureLogoHTML(ht)+'<span class="fixture-home">'+ht.name+'</span>'+
+          '<div class="fixture-score-box">'+scoreBox+'</div>'+
+          '<span class="fixture-away">'+at.name+'</span>'+fixtureLogoHTML(at)+'</div>'+editBtn+'</div>';
       });
-      html += '</div>';
+      html+='</div>';
     }
-    html += '</div>';
+    html+='</div>';
   });
-  container.innerHTML = html;
+  container.innerHTML=html;
 }
 
-async function regenerateFixtures() {
-  if (!confirm('Regenerate all fixtures? Existing results will be lost.')) return;
-  fixtures = generateFixtures(); matches = [];
-  await saveState(); renderSchedule(); renderTable(); renderMatches();
+window.regenerateFixtures = async function(){
+  if(!confirm('Regenerate all fixtures? Existing results will be lost.'))return;
+  fixtures=generateFixtures();matches=[];
+  await saveState();renderSchedule();renderTable();renderMatches();
   showToast('🔄 Fixtures regenerated!');
-}
-async function clearAllResults() {
-  if (!confirm('Clear all results? Fixtures will stay.')) return;
-  fixtures.forEach(f => { f.homeGoals = null; f.awayGoals = null; });
-  matches = [];
-  await saveState(); renderSchedule(); renderTable(); renderMatches();
+};
+window.clearAllResults = async function(){
+  if(!confirm('Clear all results? Fixtures will stay.'))return;
+  fixtures.forEach(f=>{f.homeGoals=null;f.awayGoals=null;});matches=[];
+  await saveState();renderSchedule();renderTable();renderMatches();
   showToast('🗑️ All results cleared');
-}
+};
 
-// ═══════════════════════════════════════════════════════════════════
-//  RESULT MODAL
-// ═══════════════════════════════════════════════════════════════════
-let editingFixture = null;
-function openResultModal(fixtureId) {
-  editingFixture = fixtures.find(f => f.id === fixtureId);
-  if (!editingFixture) return;
-  const h = teams.find(t => t.id === editingFixture.homeId), a = teams.find(t => t.id === editingFixture.awayId);
-  const phaseTag = ['','1st Leg','2nd Leg','3rd Leg'][editingFixture.phase] || '';
-  document.getElementById('resultModalTeams').innerHTML =
-    teamLogoHTML(h,28) + ' <strong>' + h.name + '</strong>' +
-    '<span style="color:var(--gray-text);font-size:0.8rem"> vs </span>' +
-    '<strong>' + a.name + '</strong> ' + teamLogoHTML(a,28) +
+// ── RESULT MODAL ──────────────────────────────────────────────────
+let editingFixture=null;
+window.openResultModal = function(fixtureId){
+  editingFixture=fixtures.find(f=>f.id===fixtureId);if(!editingFixture)return;
+  const h=teams.find(t=>t.id===editingFixture.homeId),a=teams.find(t=>t.id===editingFixture.awayId);
+  const phaseTag=['','1st Leg','2nd Leg','3rd Leg'][editingFixture.phase]||'';
+  document.getElementById('resultModalTeams').innerHTML=
+    teamLogoHTML(h,28)+' <strong>'+h.name+'</strong><span style="color:var(--gray-text);font-size:0.8rem"> vs </span><strong>'+a.name+'</strong> '+teamLogoHTML(a,28)+
     '<span style="font-size:0.72rem;color:var(--gray-text);margin-left:4px">('+phaseTag+')</span>';
-  document.getElementById('resultHome').value = editingFixture.homeGoals !== null ? editingFixture.homeGoals : 0;
-  document.getElementById('resultAway').value = editingFixture.awayGoals !== null ? editingFixture.awayGoals : 0;
-  document.getElementById('deleteResultBtn').style.display = editingFixture.homeGoals !== null ? 'block' : 'none';
+  document.getElementById('resultHome').value=editingFixture.homeGoals!==null?editingFixture.homeGoals:0;
+  document.getElementById('resultAway').value=editingFixture.awayGoals!==null?editingFixture.awayGoals:0;
+  document.getElementById('deleteResultBtn').style.display=editingFixture.homeGoals!==null?'block':'none';
   document.getElementById('resultModal').classList.add('visible');
-  setTimeout(() => document.getElementById('resultHome').focus(), 100);
-}
-function closeResultModal() { document.getElementById('resultModal').classList.remove('visible'); editingFixture = null; }
-async function confirmResult() {
-  if (!editingFixture) return;
-  const hg = parseInt(document.getElementById('resultHome').value) || 0;
-  const ag = parseInt(document.getElementById('resultAway').value) || 0;
-  if (hg < 0 || ag < 0) { showToast('Goals cannot be negative'); return; }
-  editingFixture.homeGoals = hg; editingFixture.awayGoals = ag;
-  const h = teams.find(t => t.id === editingFixture.homeId), a = teams.find(t => t.id === editingFixture.awayId);
-  const existing = matches.find(m => m.fixtureId === editingFixture.id);
-  if (existing) { existing.homeGoals = hg; existing.awayGoals = ag; }
-  else matches.unshift({ id: Date.now(), fixtureId: editingFixture.id, homeId: h.id, awayId: a.id, homeGoals: hg, awayGoals: ag, homeName: h.name, awayName: a.name, date: new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short'}) });
-  await saveState(); closeResultModal(); renderSchedule(); renderTable(); renderMatches();
-  showToast('✅ ' + h.name + ' ' + hg + ' - ' + ag + ' ' + a.name);
-}
-async function deleteFixtureResult() {
-  if (!editingFixture) return;
-  matches = matches.filter(m => m.fixtureId !== editingFixture.id);
-  editingFixture.homeGoals = null; editingFixture.awayGoals = null;
-  await saveState(); closeResultModal(); renderSchedule(); renderTable(); renderMatches();
+  setTimeout(()=>document.getElementById('resultHome').focus(),100);
+};
+window.closeResultModal = function(){document.getElementById('resultModal').classList.remove('visible');editingFixture=null;};
+window.confirmResult = async function(){
+  if(!editingFixture)return;
+  const hg=parseInt(document.getElementById('resultHome').value)||0;
+  const ag=parseInt(document.getElementById('resultAway').value)||0;
+  if(hg<0||ag<0){showToast('Goals cannot be negative');return;}
+  editingFixture.homeGoals=hg;editingFixture.awayGoals=ag;
+  const h=teams.find(t=>t.id===editingFixture.homeId),a=teams.find(t=>t.id===editingFixture.awayId);
+  const existing=matches.find(m=>m.fixtureId===editingFixture.id);
+  if(existing){existing.homeGoals=hg;existing.awayGoals=ag;}
+  else matches.unshift({id:Date.now(),fixtureId:editingFixture.id,homeId:h.id,awayId:a.id,homeGoals:hg,awayGoals:ag,homeName:h.name,awayName:a.name,date:new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short'})});
+  await saveState();closeResultModal();renderSchedule();renderTable();renderMatches();
+  showToast('✅ '+h.name+' '+hg+' - '+ag+' '+a.name);
+};
+window.deleteFixtureResult = async function(){
+  if(!editingFixture)return;
+  matches=matches.filter(m=>m.fixtureId!==editingFixture.id);
+  editingFixture.homeGoals=null;editingFixture.awayGoals=null;
+  await saveState();closeResultModal();renderSchedule();renderTable();renderMatches();
   showToast('Result removed');
-}
+};
 
-// ═══════════════════════════════════════════════════════════════════
-//  MATCH ENTRY
-// ═══════════════════════════════════════════════════════════════════
-function renderSelects() {
-  ['homeTeam','awayTeam'].forEach(id => {
-    const sel = document.getElementById(id);
-    sel.innerHTML = teams.map(t => '<option value="'+t.id+'">'+t.name+'</option>').join('');
+// ── MATCH ENTRY ───────────────────────────────────────────────────
+function renderSelects(){
+  ['homeTeam','awayTeam'].forEach(id=>{
+    const sel=document.getElementById(id);
+    sel.innerHTML=teams.map(t=>'<option value="'+t.id+'">'+t.name+'</option>').join('');
   });
-  if (teams.length > 1) document.getElementById('awayTeam').selectedIndex = 1;
+  if(teams.length>1)document.getElementById('awayTeam').selectedIndex=1;
 }
-async function addMatch() {
-  const homeId = parseInt(document.getElementById('homeTeam').value);
-  const awayId = parseInt(document.getElementById('awayTeam').value);
-  const homeGoals = parseInt(document.getElementById('homeGoals').value) || 0;
-  const awayGoals = parseInt(document.getElementById('awayGoals').value) || 0;
-  if (homeId === awayId) { showToast('Select two different teams!'); return; }
-  const h = teams.find(t => t.id === homeId), a = teams.find(t => t.id === awayId);
-  const fx = fixtures.find(f => f.homeId === homeId && f.awayId === awayId && f.homeGoals === null);
-  if (fx) { fx.homeGoals = homeGoals; fx.awayGoals = awayGoals; }
-  matches.unshift({ id: Date.now(), fixtureId: fx?fx.id:null, homeId, awayId, homeGoals, awayGoals, homeName: h.name, awayName: a.name, date: new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short'}) });
-  document.getElementById('homeGoals').value = 0;
-  document.getElementById('awayGoals').value = 0;
-  await saveState(); renderMatches(); renderTable(); if(fx) renderSchedule();
-  showToast('⚽ ' + h.name + ' ' + homeGoals + ' - ' + awayGoals + ' ' + a.name);
-}
-function renderMatches() {
-  const list = document.getElementById('matchList');
-  const isEditor = currentUser && (currentUser.role === 'admin' || currentUser.role === 'editor');
-  if (!matches.length) { list.innerHTML = '<div class="empty-state"><div class="icon">📋</div><p>No matches yet.</p></div>'; return; }
-  list.innerHTML = matches.map(m =>
-    '<div class="match-item"><div class="match-teams"><span>'+m.homeName+'</span><div class="match-score">'+m.homeGoals+' - '+m.awayGoals+'</div><span>'+m.awayName+'</span></div>' +
-    '<div style="display:flex;align-items:center;gap:10px"><span class="match-date">'+m.date+'</span>' +
-    (isEditor ? '<button class="delete-btn" onclick="deleteMatch('+m.id+')">✕</button>' : '') +
+window.addMatch = async function(){
+  const homeId=parseInt(document.getElementById('homeTeam').value);
+  const awayId=parseInt(document.getElementById('awayTeam').value);
+  const homeGoals=parseInt(document.getElementById('homeGoals').value)||0;
+  const awayGoals=parseInt(document.getElementById('awayGoals').value)||0;
+  if(homeId===awayId){showToast('Select two different teams!');return;}
+  const h=teams.find(t=>t.id===homeId),a=teams.find(t=>t.id===awayId);
+  const fx=fixtures.find(f=>f.homeId===homeId&&f.awayId===awayId&&f.homeGoals===null);
+  if(fx){fx.homeGoals=homeGoals;fx.awayGoals=awayGoals;}
+  matches.unshift({id:Date.now(),fixtureId:fx?fx.id:null,homeId,awayId,homeGoals,awayGoals,homeName:h.name,awayName:a.name,date:new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short'})});
+  document.getElementById('homeGoals').value=0;document.getElementById('awayGoals').value=0;
+  await saveState();renderMatches();renderTable();if(fx)renderSchedule();
+  showToast('⚽ '+h.name+' '+homeGoals+' - '+awayGoals+' '+a.name);
+};
+function renderMatches(){
+  const list=document.getElementById('matchList');
+  const isEditor=currentUser&&(currentUser.role==='admin'||currentUser.role==='editor');
+  if(!matches.length){list.innerHTML='<div class="empty-state"><div class="icon">📋</div><p>No matches yet.</p></div>';return;}
+  list.innerHTML=matches.map(m=>
+    '<div class="match-item"><div class="match-teams"><span>'+m.homeName+'</span><div class="match-score">'+m.homeGoals+' - '+m.awayGoals+'</div><span>'+m.awayName+'</span></div>'+
+    '<div style="display:flex;align-items:center;gap:10px"><span class="match-date">'+m.date+'</span>'+
+    (isEditor?'<button class="delete-btn" onclick="deleteMatch('+m.id+')">✕</button>':'')+
     '</div></div>'
   ).join('');
 }
-async function deleteMatch(id) {
-  const m = matches.find(x => x.id === id);
-  if (m && m.fixtureId) { const fx = fixtures.find(f => f.id === m.fixtureId); if (fx) { fx.homeGoals = null; fx.awayGoals = null; } }
-  matches = matches.filter(x => x.id !== id);
-  await saveState(); renderMatches(); renderTable(); renderSchedule();
+window.deleteMatch = async function(id){
+  const m=matches.find(x=>x.id===id);
+  if(m&&m.fixtureId){const fx=fixtures.find(f=>f.id===m.fixtureId);if(fx){fx.homeGoals=null;fx.awayGoals=null;}}
+  matches=matches.filter(x=>x.id!==id);
+  await saveState();renderMatches();renderTable();renderSchedule();
   showToast('Match removed');
-}
+};
 
-// ═══════════════════════════════════════════════════════════════════
-//  TEAMS
-// ═══════════════════════════════════════════════════════════════════
-let editingTeamId = null, pendingEditLogo = undefined;
-
-function renderTeams() {
-  const grid = document.getElementById('teamsGrid');
-  const standings = computeStandings();
-  const statsMap = {};
-  standings.forEach(s => { statsMap[s.id] = s; });
-  const isEditor = currentUser && (currentUser.role === 'admin' || currentUser.role === 'editor');
-  grid.innerHTML = teams.map(t => {
-    const s = statsMap[t.id] || { mp:0, pts:0 };
-    const avatarContent = t.logo
-      ? '<img src="'+t.logo+'" style="width:100%;height:100%;object-fit:contain;border-radius:8px;" alt="">' + (isEditor ? '<div class="upload-overlay" onclick="triggerLogoUpload('+t.id+')">📷</div>' : '')
-      : '<span>'+getInitials(t.name)+'</span>' + (isEditor ? '<div class="upload-overlay" onclick="triggerLogoUpload('+t.id+')">📷</div>' : '');
-    return '<div class="team-card">' +
-      '<div class="team-avatar-wrap">' +
-        '<div class="team-avatar" id="avatar-'+t.id+'">' + avatarContent +
-          (isEditor ? '<input type="file" accept="image/*" onchange="handleDirectLogoUpload(event,'+t.id+')" style="display:none">' : '') +
-        '</div>' +
-      '</div>' +
-      '<div class="team-info"><div class="team-card-name">'+t.name+'</div><div class="team-card-stats">'+s.mp+' matches · '+s.pts+' pts</div></div>' +
-      (isEditor ? '<div class="team-actions"><button class="icon-btn" onclick="openEditModal('+t.id+')" title="Edit">✏️</button><button class="icon-btn danger" onclick="deleteTeam('+t.id+')" title="Delete">🗑️</button></div>' : '') +
+// ── TEAMS ─────────────────────────────────────────────────────────
+let editingTeamId=null,pendingEditLogo=undefined;
+function renderTeams(){
+  const grid=document.getElementById('teamsGrid');
+  const standings=computeStandings(),statsMap={};
+  standings.forEach(s=>{statsMap[s.id]=s;});
+  const isEditor=currentUser&&(currentUser.role==='admin'||currentUser.role==='editor');
+  grid.innerHTML=teams.map(t=>{
+    const s=statsMap[t.id]||{mp:0,pts:0};
+    const avatarContent=t.logo
+      ?'<img src="'+t.logo+'" style="width:100%;height:100%;object-fit:contain;border-radius:8px;" alt="">'+(isEditor?'<div class="upload-overlay" onclick="triggerLogoUpload('+t.id+')">📷</div>':'')
+      :'<span>'+getInitials(t.name)+'</span>'+(isEditor?'<div class="upload-overlay" onclick="triggerLogoUpload('+t.id+')">📷</div>':'');
+    return'<div class="team-card">'+
+      '<div class="team-avatar-wrap"><div class="team-avatar" id="avatar-'+t.id+'">'+avatarContent+
+      (isEditor?'<input type="file" accept="image/*" onchange="handleDirectLogoUpload(event,'+t.id+')" style="display:none">':'')+
+      '</div></div>'+
+      '<div class="team-info"><div class="team-card-name">'+t.name+'</div><div class="team-card-stats">'+s.mp+' matches · '+s.pts+' pts</div></div>'+
+      (isEditor?'<div class="team-actions"><button class="icon-btn" onclick="openEditModal('+t.id+')" title="Edit">✏️</button><button class="icon-btn danger" onclick="deleteTeam('+t.id+')" title="Delete">🗑️</button></div>':'')+
       '</div>';
   }).join('');
 }
-
-function triggerLogoUpload(teamId) {
-  const av = document.getElementById('avatar-' + teamId);
-  if (av) { const inp = av.querySelector('input[type="file"]'); if (inp) inp.click(); }
-}
-async function handleDirectLogoUpload(event, teamId) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = async e => {
-    const team = teams.find(t => t.id === teamId);
-    if (!team) return;
-    team.logo = e.target.result;
-    await saveState(); renderTeams(); renderTable(); renderSchedule();
-    showToast('🛡️ Logo updated for ' + team.name + '!');
+window.triggerLogoUpload = function(teamId){
+  const av=document.getElementById('avatar-'+teamId);if(av){const inp=av.querySelector('input[type="file"]');if(inp)inp.click();}
+};
+window.handleDirectLogoUpload = function(event,teamId){
+  const file=event.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=async e=>{
+    const team=teams.find(t=>t.id===teamId);if(!team)return;
+    team.logo=e.target.result;
+    await saveState();renderTeams();renderTable();renderSchedule();
+    showToast('🛡️ Logo updated for '+team.name+'!');
   };
   reader.readAsDataURL(file);
-}
-
-function showAddTeamForm() {
-  document.getElementById('addTeamCard').style.display = 'none';
+};
+window.showAddTeamForm = function(){
+  document.getElementById('addTeamCard').style.display='none';
   document.getElementById('addTeamForm').classList.add('visible');
   document.getElementById('newTeamName').focus();
-}
-function hideAddTeamForm() {
-  document.getElementById('addTeamCard').style.display = 'flex';
+};
+window.hideAddTeamForm = function(){
+  document.getElementById('addTeamCard').style.display='flex';
   document.getElementById('addTeamForm').classList.remove('visible');
-  document.getElementById('newTeamName').value = '';
-}
-async function confirmAddTeam() {
-  const name = document.getElementById('newTeamName').value.trim();
-  if (!name) { showToast('Enter a team name'); return; }
-  if (teams.find(t => t.name.toLowerCase() === name.toLowerCase())) { showToast('Team already exists!'); return; }
-  teams.push({ id: nextTeamId++, name, logo: null });
-  fixtures = generateFixtures();
-  hideAddTeamForm(); await saveState(); renderTeams();
-  showToast('👕 ' + name + ' added! Fixtures updated.');
-}
-
-function openEditModal(id) {
-  editingTeamId = id; pendingEditLogo = undefined;
-  const t = teams.find(x => x.id === id);
-  document.getElementById('editTeamName').value = t.name;
-  const prev = document.getElementById('editLogoPreview');
-  prev.innerHTML = t.logo ? '<img src="'+t.logo+'" style="width:100%;height:100%;object-fit:contain;" alt="">' : '<span>🛡️</span>';
-  document.getElementById('editLogoFile').value = '';
+  document.getElementById('newTeamName').value='';
+};
+window.confirmAddTeam = async function(){
+  const name=document.getElementById('newTeamName').value.trim();
+  if(!name){showToast('Enter a team name');return;}
+  if(teams.find(t=>t.name.toLowerCase()===name.toLowerCase())){showToast('Team already exists!');return;}
+  teams.push({id:nextTeamId++,name,logo:null});
+  fixtures=generateFixtures();
+  hideAddTeamForm();await saveState();renderTeams();
+  showToast('👕 '+name+' added! Fixtures updated.');
+};
+window.openEditModal = function(id){
+  editingTeamId=id;pendingEditLogo=undefined;
+  const t=teams.find(x=>x.id===id);
+  document.getElementById('editTeamName').value=t.name;
+  const prev=document.getElementById('editLogoPreview');
+  prev.innerHTML=t.logo?'<img src="'+t.logo+'" style="width:100%;height:100%;object-fit:contain;" alt="">':'<span>🛡️</span>';
+  document.getElementById('editLogoFile').value='';
   document.getElementById('editModal').classList.add('visible');
-  setTimeout(() => document.getElementById('editTeamName').focus(), 100);
-}
-function closeEditModal() { document.getElementById('editModal').classList.remove('visible'); editingTeamId = null; pendingEditLogo = undefined; }
-function handleEditLogoUpload(event) {
-  const file = event.target.files[0]; if (!file) return;
-  const reader = new FileReader();
-  reader.onload = e => { pendingEditLogo = e.target.result; document.getElementById('editLogoPreview').innerHTML = '<img src="'+pendingEditLogo+'" style="width:100%;height:100%;object-fit:contain;" alt="">'; };
+  setTimeout(()=>document.getElementById('editTeamName').focus(),100);
+};
+window.closeEditModal = function(){document.getElementById('editModal').classList.remove('visible');editingTeamId=null;pendingEditLogo=undefined;};
+window.handleEditLogoUpload = function(event){
+  const file=event.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{pendingEditLogo=e.target.result;document.getElementById('editLogoPreview').innerHTML='<img src="'+pendingEditLogo+'" style="width:100%;height:100%;object-fit:contain;" alt="">';};
   reader.readAsDataURL(file);
-}
-function removeEditLogo() { pendingEditLogo = null; document.getElementById('editLogoPreview').innerHTML = '<span>🛡️</span>'; }
-async function confirmEditTeam() {
-  const name = document.getElementById('editTeamName').value.trim();
-  if (!name) { showToast('Enter a team name'); return; }
-  const t = teams.find(x => x.id === editingTeamId), oldName = t.name;
-  t.name = name;
-  if (pendingEditLogo !== undefined) t.logo = pendingEditLogo;
-  matches.forEach(m => { if (m.homeId === editingTeamId) m.homeName = name; if (m.awayId === editingTeamId) m.awayName = name; });
-  closeEditModal(); await saveState(); renderTeams(); renderTable(); renderSchedule();
-  showToast('✅ ' + oldName + ' → ' + name);
-}
-async function deleteTeam(id) {
-  if (teams.length <= 2) { showToast('Need at least 2 teams!'); return; }
-  const t = teams.find(x => x.id === id);
-  matches = matches.filter(m => m.homeId !== id && m.awayId !== id);
-  teams = teams.filter(x => x.id !== id);
-  fixtures = generateFixtures();
-  await saveState(); renderTeams(); renderTable();
-  showToast('🗑️ ' + t.name + ' removed');
-}
-
-// ═══════════════════════════════════════════════════════════════════
-//  TOAST & KEYBOARD
-// ═══════════════════════════════════════════════════════════════════
-function showToast(msg) {
-  const toast = document.getElementById('toast');
-  toast.textContent = msg; toast.classList.add('show');
-  setTimeout(() => toast.classList.remove('show'), 2500);
-}
-document.addEventListener('keydown', e => {
-  if (e.key === 'Enter') {
-    if (document.getElementById('addTeamForm').classList.contains('visible')) confirmAddTeam();
-    if (document.getElementById('editModal').classList.contains('visible')) confirmEditTeam();
-    if (document.getElementById('resultModal').classList.contains('visible')) confirmResult();
-    if (document.getElementById('loginForm').style.display !== 'none' && document.getElementById('authScreen').style.display !== 'none' && !document.getElementById('authScreen').classList.contains('hidden')) doLogin();
-  }
-  if (e.key === 'Escape') { closeEditModal(); hideAddTeamForm(); closeResultModal(); }
-});
-
-// ═══════════════════════════════════════════════════════════════════
-//  PWA SERVICE WORKER
-// ═══════════════════════════════════════════════════════════════════
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-  });
-}
-
-// ═══════════════════════════════════════════════════════════════════
-//  INIT — check for existing session
-// ═══════════════════════════════════════════════════════════════════
-(async function init() {
-  const session = getSession();
-  if (session) {
-    // Validate session is still valid
-    if (session.username === CONFIG.ADMIN_USERNAME) {
-      currentUser = session;
-      await bootApp();
-      return;
-    }
-    // Check user still has access
-    const users = await cloudGet('users') || [];
-    const user = users.find(u => u.username === session.username);
-    if (user && user.role !== 'pending') {
-      currentUser = { username: session.username, role: user.role };
-      setSession(currentUser);
-      await bootApp();
-      return;
-    }
-    clearSession();
-  }
-  // Show login
-  setAuthLoading(false);
-})();
-</script>
-</body>
-</html>
+};
+window.removeEditLogo = function(){pendingEditLogo=null;document.getElementById('editLogoPreview').innerHTML='<span>🛡️</span>';};
+window.confirmEditTeam = async function(){
+  const name=document.getElementById('editTeamName').value.trim();
+  if(!name){showToast('Enter a team name');return;}
+  const t=teams.find(x=>x.id===editingTeamId),oldName=t.name;
+  t.name=name;if(pendingEditLogo!==undefined)t.logo=pendingEditLogo;
+  matches.forEach(m=>{if(m.homeId===editingTeamId)m.homeName=name;if(m.awayId===editingTeamId)m.awayName=name;});
+  closeEditModal();await saveState();renderTeams();renderTable();renderSchedule();
+  showToast('✅ '+oldName+' → '+name);
+};
+window.deleteTeam = async function(id){
+  if(teams.length<=2){showToast('Need at least 2 te
